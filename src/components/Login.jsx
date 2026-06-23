@@ -1,20 +1,27 @@
 import React, { useState } from "react";
-
+import { useDispatch } from "react-redux";
 import axios from "axios";
+import { addUser } from "../utils/userSlice";
+import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../utils/constants";
 
 const Login = () => {
   const [email, setEmail] = useState("mark@123gmail.com");
   const [password, setPassword] = useState("Mark@123");
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const handleSubmit = async () => {
     try {
       const login = await axios.post(
-        "http://localhost:7777/login",
+        `${BASE_URL}/login`,
         {
           email,
           password,
         },
         { withCredentials: true },
       );
+      dispatch(addUser(login.data));
+      return navigate("/");
     } catch (err) {
       console.error(err);
     }
