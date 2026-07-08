@@ -8,6 +8,7 @@ import { BASE_URL } from "../utils/constants";
 const Login = () => {
   const [email, setEmail] = useState("mark@123gmail.com");
   const [password, setPassword] = useState("Mark@123");
+  const [error,setError]=useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const handleSubmit = async () => {
@@ -23,7 +24,7 @@ const Login = () => {
       dispatch(addUser(login.data));
       return navigate("/");
     } catch (err) {
-      console.error(err);
+      setError(err?.response?.data|| "Something went wrong")
     }
   };
 
@@ -60,7 +61,7 @@ const Login = () => {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-
+            <p className="text-red-500">{error}</p>
             <button
               type="button"
               className="btn btn-primary w-full mt-2"
