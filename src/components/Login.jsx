@@ -8,7 +8,7 @@ import { BASE_URL } from "../utils/constants";
 const Login = () => {
   const [email, setEmail] = useState("mark@123gmail.com");
   const [password, setPassword] = useState("Mark@123");
-  const [error,setError]=useState("");
+  const [error, setError] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const handleSubmit = async () => {
@@ -24,7 +24,7 @@ const Login = () => {
       dispatch(addUser(login.data));
       return navigate("/");
     } catch (err) {
-      setError(err?.response?.data|| "Something went wrong")
+      setError(err?.response?.data || "Something went wrong");
     }
   };
 

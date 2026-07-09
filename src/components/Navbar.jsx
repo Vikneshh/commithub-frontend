@@ -6,22 +6,23 @@ import { removeUser } from "../utils/userSlice";
 import axios from "axios";
 const Navbar = () => {
   const user = useSelector((store) => store.user);
-  const dispatch= useDispatch();
-  const navigate=useNavigate();
-  const handleLogout= async ()=>{
-    try{
-      await axios.post(BASE_URL+"/logout",{},{withCredentials:true})
-      dispatch(removeUser())
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const handleLogout = async () => {
+    try {
+      await axios.post(BASE_URL + "/logout", {}, { withCredentials: true });
+      dispatch(removeUser());
       return navigate("/login");
+    } catch (err) {
+      console.error(err + "Error while trying to logout");
     }
-    catch (err) {
-      console.log(err+ "Error while trying to logout")
-    }
-  }
+  };
   return (
     <div className="navbar bg-base-200 shadow-sm">
       <div className="flex-1">
-        <Link to="/" className="btn btn-ghost text-xl">🧑‍💻 DevTinder</Link>
+        <Link to="/" className="btn btn-ghost text-xl">
+          🧑‍💻 DevTinder
+        </Link>
       </div>
       {user && (
         <div className="flex gap-2 items-center">
