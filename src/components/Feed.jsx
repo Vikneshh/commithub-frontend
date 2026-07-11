@@ -4,6 +4,7 @@ import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { addFeed } from "../utils/feedSlice";
 import UserCard from "./UserCard";
+import ErrorPage from "./ErrorPage";
 
 const Feed = () => {
   const feed = useSelector((store) => store.feed);
@@ -14,9 +15,9 @@ const Feed = () => {
       const response = await axios.get(`${BASE_URL}/feed`, {
         withCredentials: true,
       });
-      dispatch(addFeed(response.data.data));
+      dispatch(addFeed(response.data.data));  
     } catch (err) {
-      console.error(err);
+      <ErrorPage/>
     }
   };
   useEffect(() => {

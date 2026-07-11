@@ -1,7 +1,16 @@
 import React from "react";
+import EditProfile from "./EditProfile";
+import { useSelector } from "react-redux";
 
 const Profile = () => {
-  return <div>Profile Page</div>;
+  const user = useSelector((store) => store.user);
+
+  if (!user) return null;
+  return (
+    <div>
+      <EditProfile user={user} />
+    </div>
+  );
 };
 
 export default Profile;
