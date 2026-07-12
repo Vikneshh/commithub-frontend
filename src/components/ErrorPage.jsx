@@ -2,7 +2,7 @@ import React from 'react'
 
 const ErrorPage = () => {
   return (
-    <h1>Something wet wrong.Please try again later</h1>
+    <h1>Something went wrong.Please try again later</h1>
   )
 }
 
