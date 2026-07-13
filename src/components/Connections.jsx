@@ -17,7 +17,6 @@ const Connections = () => {
       });
       dispatch(addConnection(response?.data));
     } catch (err) {
-      <ErrorPage />;
       console.error(err);
     }
   };

@@ -50,6 +50,9 @@ const Navbar = () => {
               <li>
                 <Link to="/connections">Connections</Link>
               </li>
+               <li>
+                <Link to="/requests">Requests</Link>
+              </li>
               <li>
                 <a onClick={handleLogout}>Logout</a>
               </li>
