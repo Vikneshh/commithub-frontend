@@ -7,9 +7,15 @@ const requestsSlice = createSlice({
     addRequests: (state, action) => {
       return action.payload;
     },
+    removeRequest: (state, action) => {
+      const newArray = state.filter(
+        (request) => request._id !== action.payload,
+      );
+      return newArray;
+    },
   },
 });
 
-export const { addRequests } = requestsSlice.actions;
+export const { addRequests, removeRequest } = requestsSlice.actions;
 
 export default requestsSlice.reducer;

@@ -61,12 +61,15 @@ const Connections = () => {
               {user.firstName} {user.lastName}
             </h2>
 
-           {user.age &&  <p>
-              <span className="font-bold">Age:</span> {user.age}
-            </p>}
+            {user.age && (
+              <p>
+                <span className="font-bold">Age:</span> {user.age}
+              </p>
+            )}
 
             <p>
-              <span className="font-bold">Gender:</span> {user.gender.charAt(0).toUpperCase() + user.gender.slice(1)}
+              <span className="font-bold">Gender:</span>{" "}
+              {user.gender.charAt(0).toUpperCase() + user.gender.slice(1)}
             </p>
           </div>
         </div>
