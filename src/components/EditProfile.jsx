@@ -9,10 +9,10 @@ const EditProfile = ({ user }) => {
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
   const [photoUrl, setPhotoUrl] = useState(user.photoUrl);
-  const [gender, setGender] = useState(user.gender);
-  const [age, setAge] = useState(user.age);
+  const [gender, setGender] = useState(user.gender || "");
+  const [age, setAge] = useState(user.age || "");
   const [error, setError] = useState("");
-  const [showToast,setShowToast]=useState(false)
+  const [showToast, setShowToast] = useState(false);
   const dispatch = useDispatch();
 
   const saveProfile = async () => {
@@ -24,9 +24,9 @@ const EditProfile = ({ user }) => {
         { withCredentials: true },
       );
       dispatch(addUser(response?.data?.data));
-      setShowToast(true)
+      setShowToast(true);
       setTimeout(() => {
-          setShowToast(false)
+        setShowToast(false);
       }, 3000);
     } catch (err) {
       setError(err);
@@ -120,11 +120,13 @@ const EditProfile = ({ user }) => {
         </div>
         <UserCard user={{ firstName, lastName, photoUrl, gender, age }} />
       </div>
-      {showToast && <div className="toast toast-top toast-center">
-        <div className="alert alert-success">
-          <span>Profile Updated Successfully.</span>
+      {showToast && (
+        <div className="toast toast-top toast-center">
+          <div className="alert alert-success">
+            <span>Profile Updated Successfully.</span>
+          </div>
         </div>
-      </div>}
+      )}
     </>
   );
 };
