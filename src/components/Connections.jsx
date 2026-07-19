@@ -1,80 +1,109 @@
-import React, { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
-import ErrorPage from "./ErrorPage";
-import { useNavigate } from "react-router-dom";
 import { addConnection } from "../utils/connectionsSlice";
+import ErrorPage from "./ErrorPage";
+import EmptyState from "./EmptyState";
+import Spinner from "./Spinner";
+
+const FALLBACK_PHOTO =
+  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
+
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
 const Connections = () => {
-  const navigate = useNavigate();
   const connections = useSelector((store) => store.connections);
   const dispatch = useDispatch();
-  const showConnections = async () => {
+  const [loading, setLoading] = useState(!connections);
+  const [error, setError] = useState(false);
+  const didFetch = useRef(false);
+
+  const load = async () => {
     try {
       const response = await axios.get(`${BASE_URL}/user/connections`, {
         withCredentials: true,
       });
-      dispatch(addConnection(response?.data));
+      dispatch(addConnection(response?.data?.data ?? response?.data));
     } catch (err) {
       console.error(err);
+      setError(true);
+    } finally {
+      setLoading(false);
     }
   };
 
+  const retry = () => {
+    setError(false);
+    setLoading(true);
+    load();
+  };
+
   useEffect(() => {
-    showConnections();
+    if (!didFetch.current) {
+      didFetch.current = true;
+      load();
+    }
   }, []);
 
-  const showNewPeople = () => {
-    navigate("/");
-  };
-  if (!connections) return <ErrorPage />;
-  if (connections.length === 0) {
+  if (loading) return <Spinner label="Loading your connections…" />;
+  if (error) return <ErrorPage onRetry={retry} />;
+
+  if (!connections || connections.length === 0) {
     return (
-      <>
-        <h1 className="text-center mt-10 text-xl font-semibold">
-          No Connections Found
-        </h1>
-        <div className="flex justify-center my-5">
-          <button className="btn btn-secondary" onClick={showNewPeople}>
-            Connect with people
-          </button>
-        </div>
-      </>
+      <EmptyState
+        icon="🤝"
+        title="No connections yet"
+        message="Start swiping to match with developers and grow your network."
+        actionLabel="Find developers"
+        actionTo="/"
+      />
     );
   }
 
   return (
-    <div className="flex flex-wrap justify-center gap-6 p-8">
-      {connections?.map((user) => (
-        <div key={user._id} className="card bg-base-200 shadow-xl w-80">
-          <figure className="pt-6">
-            <img
-              src={user.photoUrl}
-              alt={user.firstName}
-              className="w-24 h-24 rounded-full object-cover"
-            />
-          </figure>
-
-          <div className="card-body items-center text-center">
-            <h2 className="card-title">
-              {user.firstName} {user.lastName}
-            </h2>
-
-            {user.age && (
-              <p>
-                <span className="font-bold">Age:</span> {user.age}
-              </p>
-            )}
-
-            <p>
-              <span className="font-bold">Gender:</span>{" "}
-              {user.gender.charAt(0).toUpperCase() + user.gender.slice(1)}
-            </p>
-          </div>
-        </div>
-      ))}
-    </div>
+    <section className="mx-auto max-w-6xl px-4 py-10">
+      <h1 className="mb-8 text-center text-2xl font-bold tracking-tight sm:text-3xl">
+        Your connections
+      </h1>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {connections.map((user, i) => (
+          <article
+            key={user._id}
+            style={{ animationDelay: `${Math.min(i * 60, 400)}ms` }}
+            className="hover-lift animate-fade-up card border border-base-300 bg-base-200 shadow-md"
+          >
+            <div className="card-body items-center gap-2 p-6 text-center">
+              <img
+                src={user.photoUrl || FALLBACK_PHOTO}
+                alt={`${user.firstName}'s avatar`}
+                loading="lazy"
+                className="h-24 w-24 rounded-full object-cover ring-2 ring-primary/30 ring-offset-2 ring-offset-base-200"
+                onError={(e) => {
+                  e.currentTarget.src = FALLBACK_PHOTO;
+                }}
+              />
+              <h2 className="mt-2 text-lg font-semibold">
+                {cap(user.firstName)} {cap(user.lastName)}
+              </h2>
+              <div className="flex flex-wrap justify-center gap-2">
+                {user.age && (
+                  <span className="badge badge-ghost">{user.age} yrs</span>
+                )}
+                {user.gender && (
+                  <span className="badge badge-ghost">{cap(user.gender)}</span>
+                )}
+              </div>
+              {user.about && (
+                <p className="mt-1 line-clamp-2 text-sm text-base-content/70">
+                  {user.about}
+                </p>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 };
 

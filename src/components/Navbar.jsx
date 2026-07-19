@@ -1,66 +1,148 @@
-import React from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { removeUser } from "../utils/userSlice";
-import axios from "axios";
+import { useTheme } from "../utils/useTheme";
+
+const FALLBACK_AVATAR =
+  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
+
+const navLinks = [
+  { to: "/", label: "Feed", end: true },
+  { to: "/connections", label: "Connections" },
+  { to: "/requests", label: "Requests" },
+];
+
 const Navbar = () => {
   const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { isDark, toggleTheme } = useTheme();
+
   const handleLogout = async () => {
     try {
-      await axios.post(BASE_URL + "/logout", {}, { withCredentials: true });
+      await axios.post(`${BASE_URL}/logout`, {}, { withCredentials: true });
       dispatch(removeUser());
-      return navigate("/login");
+      navigate("/login");
     } catch (err) {
-      console.error(err + "Error while trying to logout");
+      console.error("Error while logging out:", err);
     }
   };
+
+  const closeMenu = () => document.activeElement?.blur();
+
   return (
-    <div className="navbar bg-base-200 shadow-sm">
-      <div className="flex-1">
-        <Link to="/" className="btn btn-ghost text-xl">
-          🧑‍💻 DevTinder
-        </Link>
-      </div>
-      {user && (
-        <div className="flex gap-2 items-center">
-          <p className="px-2">Welcome, {user.firstName}</p>
-          <div className="dropdown dropdown-end">
-            <div
-              tabIndex={0}
-              role="button"
-              className="btn btn-ghost btn-circle avatar"
-            >
-              <div className="w-10 rounded-full">
-                <img src={user.photoUrl} />
-              </div>
-            </div>
-            <ul
-              tabIndex="-1"
-              className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
-            >
-              <li>
-                <Link to="/profile" className="justify-between">
-                  Profile
-                  <span className="badge">New</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/connections">Connections</Link>
-              </li>
-               <li>
-                <Link to="/requests">Requests</Link>
-              </li>
-              <li>
-                <a onClick={handleLogout}>Logout</a>
-              </li>
-            </ul>
-          </div>
+    <header className="sticky top-0 z-50 border-b border-base-300/70 bg-base-100/80 backdrop-blur-md">
+      <div className="navbar mx-auto max-w-6xl px-4">
+        <div className="flex-1">
+          <Link
+            to="/"
+            className="btn btn-ghost gap-2 px-2 text-lg font-bold tracking-tight"
+          >
+            <span className="text-xl">🧑‍💻</span>
+            <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
+              DevTinder
+            </span>
+          </Link>
         </div>
-      )}
-    </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="btn btn-ghost btn-circle"
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Light mode" : "Dark mode"}
+          >
+            {isDark ? "🌙" : "☀️"}
+          </button>
+
+          {user && (
+            <>
+              <nav className="mr-1 hidden items-center gap-1 md:flex">
+                {navLinks.map((link) => (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    end={link.end}
+                    className={({ isActive }) =>
+                      `btn btn-ghost btn-sm font-medium ${
+                        isActive ? "text-primary" : "text-base-content/70"
+                      }`
+                    }
+                  >
+                    {link.label}
+                  </NavLink>
+                ))}
+              </nav>
+
+              <div className="dropdown dropdown-end">
+                <div
+                  tabIndex={0}
+                  role="button"
+                  className="btn btn-ghost btn-circle avatar"
+                  aria-label="Open account menu"
+                >
+                  <div className="w-9 rounded-full ring-2 ring-primary/40 ring-offset-2 ring-offset-base-100">
+                    <img
+                      src={user.photoUrl || FALLBACK_AVATAR}
+                      alt={`${user.firstName}'s avatar`}
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_AVATAR;
+                      }}
+                    />
+                  </div>
+                </div>
+                <ul
+                  tabIndex={0}
+                  className="menu dropdown-content menu-sm z-50 mt-3 w-56 gap-1 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+                >
+                  <li className="menu-title truncate">
+                    Hi, {user.firstName} 👋
+                  </li>
+                  <li className="md:hidden">
+                    <Link to="/" onClick={closeMenu}>
+                      Feed
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/profile"
+                      onClick={closeMenu}
+                      className="justify-between"
+                    >
+                      Profile <span className="badge badge-primary badge-sm">New</span>
+                    </Link>
+                  </li>
+                  <li className="md:hidden">
+                    <Link to="/connections" onClick={closeMenu}>
+                      Connections
+                    </Link>
+                  </li>
+                  <li className="md:hidden">
+                    <Link to="/requests" onClick={closeMenu}>
+                      Requests
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        closeMenu();
+                        handleLogout();
+                      }}
+                      className="text-error"
+                    >
+                      Logout
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
   );
 };
 

@@ -1,40 +1,59 @@
-import React from "react";
-import Navbar from "./Navbar";
-import { Outlet } from "react-router-dom";
-import Footer from "./Footer";
+import { useEffect, useState } from "react";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
+import Spinner from "./Spinner";
 import { addUser } from "../utils/userSlice";
-import { useNavigate } from "react-router-dom";
 import { BASE_URL } from "../utils/constants";
-import { useEffect } from "react";
+
+const PUBLIC_PATHS = ["/login"];
 
 const Body = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const location = useLocation();
   const userData = useSelector((store) => store.user);
-  const fetchUser = async () => {
-    if (userData) return; //If data is already present then return dont make an api call
-    try {
-      const res = await axios.get(`${BASE_URL}/profile/view`, {
-        withCredentials: true,
-      });
-      dispatch(addUser(res.data));
-    } catch (err) {
-      if (err.response?.status === 401) {
-        navigate("/login");
-      }
-      console.error(err);
-    }
-  };
+  const [checkingAuth, setCheckingAuth] = useState(!userData);
 
   useEffect(() => {
+    if (userData) return;
+
+    let cancelled = false;
+
+    const fetchUser = async () => {
+      try {
+        const res = await axios.get(`${BASE_URL}/profile/view`, {
+          withCredentials: true,
+        });
+        if (!cancelled) dispatch(addUser(res.data));
+      } catch (err) {
+        if (err.response?.status !== 401) console.error(err);
+      } finally {
+        if (!cancelled) setCheckingAuth(false);
+      }
+    };
+
     fetchUser();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const isPublic = PUBLIC_PATHS.includes(location.pathname);
+
   return (
-    <div>
+    <div className="flex min-h-dvh flex-col bg-base-100 text-base-content">
       <Navbar />
-      <Outlet />
+      <main className="flex-1">
+        {checkingAuth ? (
+          <Spinner label="Getting things ready…" />
+        ) : !userData && !isPublic ? (
+          <Navigate to="/login" replace />
+        ) : (
+          <Outlet />
+        )}
+      </main>
       <Footer />
     </div>
   );

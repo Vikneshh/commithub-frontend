@@ -1,39 +1,72 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { addFeed } from "../utils/feedSlice";
 import UserCard from "./UserCard";
 import ErrorPage from "./ErrorPage";
+import EmptyState from "./EmptyState";
+import Spinner from "./Spinner";
 
 const Feed = () => {
   const feed = useSelector((store) => store.feed);
   const dispatch = useDispatch();
-  const getFeed = async () => {
-    if (feed) return;
+  const [loading, setLoading] = useState(!feed);
+  const [error, setError] = useState(false);
+  const didFetch = useRef(false);
+
+  const load = async () => {
     try {
       const response = await axios.get(`${BASE_URL}/feed`, {
         withCredentials: true,
       });
       dispatch(addFeed(response.data.data));
     } catch (err) {
-      <ErrorPage />;
+      console.error(err);
+      setError(true);
+    } finally {
+      setLoading(false);
     }
   };
+
+  const retry = () => {
+    setError(false);
+    setLoading(true);
+    load();
+  };
+
   useEffect(() => {
-    getFeed();
+    if (!feed && !didFetch.current) {
+      didFetch.current = true;
+      load();
+    }
   }, []);
-  if (!feed) return;
-  if (feed.length <= 0)
+
+  if (loading) return <Spinner label="Finding developers near you…" />;
+  if (error) return <ErrorPage onRetry={retry} />;
+
+  if (!feed || feed.length === 0) {
     return (
-      <h1 className="text-2xl text-center font-medium">No new Users Found</h1>
+      <EmptyState
+        icon="🎉"
+        title="You're all caught up"
+        message="No new developers to show right now. Check back soon for more matches."
+      />
     );
+  }
+
   return (
-    feed && (
-      <div className="flex justify-center my-10">
-        <UserCard user={feed?.[0]} />
+    <section className="flex flex-col items-center px-4 py-10">
+      <div className="mb-8 text-center">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Discover developers
+        </h1>
+        <p className="mt-1 text-sm text-base-content/60">
+          Go through profiles and start connecting.
+        </p>
       </div>
-    )
+      <UserCard key={feed[0]._id} user={feed[0]} />
+    </section>
   );
 };
 

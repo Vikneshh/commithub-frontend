@@ -1,92 +1,118 @@
-import React, { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { addUser } from "../utils/userSlice";
-import { useNavigate } from "react-router-dom";
 import { BASE_URL } from "../utils/constants";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 const Login = () => {
-  const [email, setEmail] = useState("mark@123gmail.com");
-  const [password, setPassword] = useState("Mark@123");
+  const [isLoginForm, setIsLoginForm] = useState(true);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [gender, setGender] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [isLoginForm, setIsLoginForm] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const handleLogin = async () => {
+  const user = useSelector((store) => store.user);
+
+  useEffect(() => {
+    if (user) navigate("/", { replace: true });
+  }, [user, navigate]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
     try {
-      const login = await axios.post(
-        `${BASE_URL}/login`,
-        {
-          email,
-          password,
-        },
-        { withCredentials: true },
-      );
-      dispatch(addUser(login.data));
-      return navigate("/");
+      if (isLoginForm) {
+        const res = await axios.post(
+          `${BASE_URL}/login`,
+          { email, password },
+          { withCredentials: true },
+        );
+        dispatch(addUser(res.data));
+        navigate("/");
+      } else {
+        const res = await axios.post(
+          `${BASE_URL}/signup`,
+          { firstName, lastName, email, gender, password },
+          { withCredentials: true },
+        );
+        dispatch(addUser(res.data.data));
+        navigate("/profile");
+      }
     } catch (err) {
-      setError(err?.response?.data || "Something went wrong");
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleSignUp = async () => {
-    try {
-      const signup = await axios.post(
-        `${BASE_URL}/signup`,
-        { firstName, lastName, email, gender, password },
-        { withCredentials: true },
-      );
-      dispatch(addUser(signup.data.data));
-      return navigate("/profile");
-    } catch (err) {
-      setError(err?.response?.data || "Something went wrong");
-    }
+  const toggleForm = () => {
+    setError("");
+    setIsLoginForm((prev) => !prev);
   };
 
   return (
-    <div className=" bg-base-200 flex items-center justify-center px-4">
-      <div className="card w-full max-w-sm bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h2 className="text-2xl font-bold text-center mb-2">
-            {isLoginForm ? "Login" : "Signup"}
-          </h2>
-          <p className="text-sm text-center text-gray-500 mb-4">
-            Enter your credentials to continue
-          </p>
+    <div className="flex min-h-[calc(100dvh-8rem)] items-center justify-center px-4 py-10">
+      <div className="animate-scale-in card w-full max-w-md border border-base-300 bg-base-100 shadow-xl">
+        <div className="card-body gap-1 p-6 sm:p-8">
+          <div className="mb-4 text-center">
+            <h1 className="text-2xl font-bold tracking-tight">
+              {isLoginForm ? "Welcome back" : "Create your account"}
+            </h1>
+            <p className="mt-1 text-sm text-base-content/60">
+              {isLoginForm
+                ? "Log in to keep matching with developers."
+                : "Join DevTinder and find your coding match."}
+            </p>
+          </div>
 
-          <form className="space-y-4">
+          <form className="space-y-4" onSubmit={handleSubmit}>
             {!isLoginForm && (
               <>
-                <div>
-                  <label className="label mb-2.5">
-                    <span className="label-text">First Name :</span>
-                  </label>
-                  <input
-                    type="text"
-                    className="input input-bordered w-full"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                  />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="form-control">
+                    <label className="label pb-1" htmlFor="firstName">
+                      <span className="label-text font-medium">First name</span>
+                    </label>
+                    <input
+                      id="firstName"
+                      type="text"
+                      autoComplete="given-name"
+                      placeholder="Ada"
+                      className="input input-bordered w-full"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                    />
+                  </div>
+                  <div className="form-control">
+                    <label className="label pb-1" htmlFor="lastName">
+                      <span className="label-text font-medium">Last name</span>
+                    </label>
+                    <input
+                      id="lastName"
+                      type="text"
+                      autoComplete="family-name"
+                      placeholder="Lovelace"
+                      className="input input-bordered w-full"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="label mb-2.5">
-                    <span className="label-text">Last Name :</span>
-                  </label>
-                  <input
-                    type="text"
-                    className="input input-bordered w-full"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="label mb-3">
-                    <span className="label-text">Gender</span>
+                <div className="form-control">
+                  <label className="label pb-1" htmlFor="gender">
+                    <span className="label-text font-medium">Gender</span>
                   </label>
                   <select
+                    id="gender"
                     className="select select-bordered w-full"
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
@@ -101,45 +127,72 @@ const Login = () => {
                 </div>
               </>
             )}
-            <div>
-              <label className="label mb-2.5">
-                <span className="label-text">Email :</span>
+
+            <div className="form-control">
+              <label className="label pb-1" htmlFor="email">
+                <span className="label-text font-medium">Email</span>
               </label>
               <input
+                id="email"
                 type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
                 className="input input-bordered w-full"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
 
-            <div>
-              <label className="label mb-2.5">
-                <span className="label-text">Password :</span>
+            <div className="form-control">
+              <label className="label pb-1" htmlFor="password">
+                <span className="label-text font-medium">Password</span>
               </label>
-              <input
-                type="password"
-                className="input input-bordered w-full"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={isLoginForm ? "current-password" : "new-password"}
+                  placeholder="••••••••"
+                  className="input input-bordered w-full pr-12"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-base-content/60 hover:text-base-content"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? "🙈" : "👁️"}
+                </button>
+              </div>
             </div>
-            <p className="text-red-500">{error}</p>
+
+            {error && (
+              <div role="alert" className="alert alert-error py-2 text-sm">
+                <span>{error}</span>
+              </div>
+            )}
+
             <button
-              type="button"
-              className="btn btn-primary w-full mt-2"
-              onClick={isLoginForm ? handleLogin : handleSignUp}
+              type="submit"
+              className="btn btn-primary w-full"
+              disabled={loading}
             >
-              {isLoginForm ? "Login" : "Signup"}
+              {loading && <span className="loading loading-spinner loading-sm" />}
+              {isLoginForm ? "Log in" : "Sign up"}
             </button>
           </form>
-          <p
-            className="text-md text-center py-2 cursor-pointer"
-            onClick={() => setIsLoginForm((prev) => !prev)}
-          >
-            {isLoginForm
-              ? "New User? Signup Here"
-              : "Exsiting User? Login Here"}
+
+          <p className="mt-2 text-center text-sm text-base-content/70">
+            {isLoginForm ? "New to DevTinder? " : "Already have an account? "}
+            <button
+              type="button"
+              onClick={toggleForm}
+              className="link link-primary font-medium"
+            >
+              {isLoginForm ? "Create an account" : "Log in here"}
+            </button>
           </p>
         </div>
       </div>

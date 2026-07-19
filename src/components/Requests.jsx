@@ -1,22 +1,32 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
-import ErrorPage from "./ErrorPage";
 import { addRequests, removeRequest } from "../utils/requestsSlice";
+import ErrorPage from "./ErrorPage";
+import EmptyState from "./EmptyState";
+import Spinner from "./Spinner";
+
+const FALLBACK_PHOTO =
+  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
+
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
 const Requests = () => {
+  const requests = useSelector((store) => store.requests);
+  const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const requests = useSelector((store) => store.requests);
+  const [pendingId, setPendingId] = useState(null);
   const [toast, setToast] = useState(null);
-  const dispatch = useDispatch();
-  const showRequests = async () => {
+  const didFetch = useRef(false);
+
+  const load = async () => {
     try {
       const response = await axios.get(`${BASE_URL}/user/requests/received`, {
         withCredentials: true,
       });
-      dispatch(addRequests(response?.data?.connection));
+      dispatch(addRequests(response?.data?.connection ?? []));
     } catch (err) {
       console.error(err);
       setError(true);
@@ -24,107 +34,137 @@ const Requests = () => {
       setLoading(false);
     }
   };
-  const requestReview = async (status, _id) => {
+
+  const retry = () => {
+    setError(false);
+    setLoading(true);
+    load();
+  };
+
+  const reviewRequest = async (status, _id) => {
+    setPendingId(_id);
     try {
-      const response = await axios.post(
+      await axios.post(
         `${BASE_URL}/request/review/${status}/${_id}`,
         {},
-        {
-          withCredentials: true,
-        },
+        { withCredentials: true },
       );
-
+      dispatch(removeRequest(_id));
       setToast({
         type: "success",
         message:
-          status === "accepted"
-            ? "Request accepted successfully!"
-            : "Request rejected successfully!",
+          status === "accepted" ? "Request accepted!" : "Request rejected.",
       });
-      setTimeout(() => {
-        dispatch(removeRequest(_id));
-        setToast(null);
-      }, 3000);
+      setTimeout(() => setToast(null), 2500);
     } catch (err) {
       console.error(err);
-      setError(true);
+      setToast({ type: "error", message: "Couldn't process that. Try again." });
+      setTimeout(() => setToast(null), 2500);
+    } finally {
+      setPendingId(null);
     }
   };
 
   useEffect(() => {
-    showRequests();
+    if (!didFetch.current) {
+      didFetch.current = true;
+      load();
+    }
   }, []);
-  if (error) {
-    return <ErrorPage />;
-  }
-  if (loading)
+
+  if (loading) return <Spinner label="Loading your requests…" />;
+  if (error) return <ErrorPage onRetry={retry} />;
+
+  if (!requests || requests.length === 0) {
     return (
-      <p className="text-center text-xl my-20">
-        <span className="loading loading-spinner loading-lg"></span>
-      </p>
-    );
-  if (requests.length === 0) {
-    return (
-      <>
-        <h1 className="text-center mt-10 text-xl font-semibold">
-          No Requests Found
-        </h1>
-      </>
+      <EmptyState
+        icon="📨"
+        title="No pending requests"
+        message="When developers are interested in connecting, their requests show up here."
+        actionLabel="Find developers"
+        actionTo="/"
+      />
     );
   }
 
   return (
-    <>
-      <div className="flex flex-wrap justify-center gap-6 p-8">
-        {requests.map((user) => (
-          <div key={user._id} className="card bg-base-200 shadow-xl w-80">
-            <figure className="pt-6">
-              <img
-                src={user.fromUserId.photoUrl}
-                alt={user.fromUserId.firstName}
-                className="w-24 h-24 rounded-full object-cover"
-              />
-            </figure>
+    <section className="mx-auto max-w-4xl px-4 py-10">
+      <h1 className="mb-8 text-center text-2xl font-bold tracking-tight sm:text-3xl">
+        Connection requests
+      </h1>
 
-            <div className="card-body items-center text-center">
-              <h2 className="card-title">
-                {user.fromUserId.firstName.charAt(0).toUpperCase() +
-                  user.fromUserId.firstName.slice(1)}{" "}
-                {user.fromUserId.lastName.charAt(0).toUpperCase() +
-                  user.fromUserId.lastName.slice(1)}
-              </h2>
+      <div className="flex flex-col gap-4">
+        {requests.map((req, i) => {
+          const person = req.fromUserId || {};
+          const busy = pendingId === req._id;
+          return (
+            <article
+              key={req._id}
+              style={{ animationDelay: `${Math.min(i * 60, 400)}ms` }}
+              className="animate-fade-up card border border-base-300 bg-base-200 shadow-md"
+            >
+              <div className="card-body flex-col items-center gap-4 p-5 sm:flex-row sm:justify-between">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={person.photoUrl || FALLBACK_PHOTO}
+                    alt={`${person.firstName || "Developer"}'s avatar`}
+                    loading="lazy"
+                    className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-primary/30 ring-offset-2 ring-offset-base-200"
+                    onError={(e) => {
+                      e.currentTarget.src = FALLBACK_PHOTO;
+                    }}
+                  />
+                  <div className="text-center sm:text-left">
+                    <h2 className="text-lg font-semibold">
+                      {cap(person.firstName)} {cap(person.lastName)}
+                    </h2>
+                    <div className="mt-1 flex flex-wrap justify-center gap-2 sm:justify-start">
+                      {person.age && (
+                        <span className="badge badge-ghost badge-sm">
+                          {person.age} yrs
+                        </span>
+                      )}
+                      {person.gender && (
+                        <span className="badge badge-ghost badge-sm">
+                          {cap(person.gender)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
 
-              {user.fromUserId.age && (
-                <p>
-                  <span className="font-bold">Age:</span> {user.fromUserId.age}
-                </p>
-              )}
-
-              <p>
-                <span className="font-bold">Gender:</span>{" "}
-                {user.fromUserId.gender.charAt(0).toUpperCase() +
-                  user.fromUserId.gender.slice(1)}
-              </p>
-            </div>
-            <div className="flex items-center justify-center">
-              <button
-                className="btn btn-error mx-2"
-                onClick={() => requestReview("rejected", user._id)}
-              >
-                Reject
-              </button>
-              <button
-                className="btn btn-primary mx-2"
-                onClick={() => requestReview("accepted", user._id)}
-              >
-                Accept
-              </button>
-            </div>
-          </div>
-        ))}
+                <div className="flex w-full gap-2 sm:w-auto">
+                  <button
+                    className="btn btn-outline btn-error flex-1 sm:flex-none"
+                    disabled={busy}
+                    onClick={() => reviewRequest("rejected", req._id)}
+                  >
+                    {busy ? (
+                      <span className="loading loading-spinner loading-sm" />
+                    ) : (
+                      "Reject"
+                    )}
+                  </button>
+                  <button
+                    className="btn btn-primary flex-1 sm:flex-none"
+                    disabled={busy}
+                    onClick={() => reviewRequest("accepted", req._id)}
+                  >
+                    {busy ? (
+                      <span className="loading loading-spinner loading-sm" />
+                    ) : (
+                      "Accept"
+                    )}
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
+
       {toast && (
-        <div className="toast toast-top toast-end">
+        <div className="toast toast-top toast-end z-50">
           <div
             className={`alert ${
               toast.type === "success" ? "alert-success" : "alert-error"
@@ -134,7 +174,7 @@ const Requests = () => {
           </div>
         </div>
       )}
-    </>
+    </section>
   );
 };
 

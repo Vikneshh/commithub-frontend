@@ -7,7 +7,7 @@ const connectionsSlice = createSlice({
     addConnection: (state, action) => {
       return action.payload;
     },
-    removeConnection: (state, action) => {
+    removeConnection: () => {
       return null;
     },
   },
