@@ -12,7 +12,7 @@ const Footer = () => {
         >
           <span className="text-lg">🧑‍💻</span>
           <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
-            DevTinder
+            CommitHub
           </span>
         </Link>
 
@@ -35,7 +35,7 @@ const Footer = () => {
       </div>
       <div className="border-t border-base-300/60 py-3">
         <p className="text-center text-xs text-base-content/50">
-          © {year} DevTinder. Built for developers.
+          © {year} CommitHub. Built for developers.
         </p>
       </div>
     </footer>

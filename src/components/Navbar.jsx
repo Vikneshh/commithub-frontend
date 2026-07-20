@@ -42,7 +42,7 @@ const Navbar = () => {
           >
             <span className="text-xl">🧑‍💻</span>
             <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
-              DevTinder
+              CommitHub
             </span>
           </Link>
         </div>

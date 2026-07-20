@@ -70,7 +70,7 @@ const Login = () => {
             <p className="mt-1 text-sm text-base-content/60">
               {isLoginForm
                 ? "Log in to keep matching with developers."
-                : "Join DevTinder and find your coding match."}
+                : "Join CommitHub and find your coding match."}
             </p>
           </div>
 
@@ -185,7 +185,7 @@ const Login = () => {
           </form>
 
           <p className="mt-2 text-center text-sm text-base-content/70">
-            {isLoginForm ? "New to DevTinder? " : "Already have an account? "}
+            {isLoginForm ? "New to CommitHub? " : "Already have an account? "}
             <button
               type="button"
               onClick={toggleForm}

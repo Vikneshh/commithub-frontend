@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-const STORAGE_KEY = "devtinder-theme";
+const STORAGE_KEY = "commithub-theme";
 const LIGHT = "devlight";
 const DARK = "devdark";
 
