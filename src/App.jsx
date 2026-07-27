@@ -10,6 +10,9 @@ const Login = lazy(() => import("./components/Login"));
 const Profile = lazy(() => import("./components/Profile"));
 const Connections = lazy(() => import("./components/Connections"));
 const Requests = lazy(() => import("./components/Requests"));
+const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy"));
+const TermsAndConditions = lazy(() => import("./components/TermsAndConditions"));
+const RefundPolicy = lazy(() => import("./components/RefundPolicy"));
 const NotFound = lazy(() => import("./components/NotFound"));
 
 function App() {
@@ -24,6 +27,10 @@ function App() {
               <Route path="profile" element={<Profile />} />
               <Route path="connections" element={<Connections />} />
               <Route path="requests" element={<Requests />} />
+              <Route path="privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="terms-and-conditions" element={<TermsAndConditions />}
+              />
+              <Route path="refund-policy" element={<RefundPolicy />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
