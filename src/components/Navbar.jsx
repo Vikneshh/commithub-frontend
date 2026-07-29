@@ -12,6 +12,7 @@ const navLinks = [
   { to: "/", label: "Feed", end: true },
   { to: "/connections", label: "Connections" },
   { to: "/requests", label: "Requests" },
+  { to: "/premium", label: "Premium" },
 ];
 
 const Navbar = () => {
@@ -123,6 +124,16 @@ const Navbar = () => {
                   <li className="md:hidden">
                     <Link to="/requests" onClick={closeMenu}>
                       Requests
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/premium"
+                      onClick={closeMenu}
+                      className="justify-between"
+                    >
+                      Premium
+                      <span className="badge badge-secondary badge-sm">Pro</span>
                     </Link>
                   </li>
                   <li>

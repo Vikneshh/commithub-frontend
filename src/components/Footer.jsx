@@ -20,7 +20,7 @@ const Footer = () => {
         </Link>
 
         <p className="text-center text-sm text-base-content/60">
-          Where developers connect, one swipe at a time.
+          Where developers connect, one click at a time.
         </p>
 
         <nav className="flex items-center gap-4 text-sm">
