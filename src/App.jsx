@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { appStore } from "./utils/appStore";
 import Body from "./components/Body";
 import Spinner from "./components/Spinner";
+import Chat from "./components/Chat";
 
 const Feed = lazy(() => import("./components/Feed"));
 const Login = lazy(() => import("./components/Login"));
@@ -29,6 +30,7 @@ function App() {
               <Route path="connections" element={<Connections />} />
               <Route path="requests" element={<Requests />} />
               <Route path="premium" element={<Premium />} />
+              <Route path="chat/:toUserId" element={<Chat />} />
               <Route path="privacy-policy" element={<PrivacyPolicy />} />
               <Route path="terms-and-conditions" element={<TermsAndConditions />}
               />

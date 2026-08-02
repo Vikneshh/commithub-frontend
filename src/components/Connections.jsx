@@ -6,6 +6,7 @@ import { addConnection } from "../utils/connectionsSlice";
 import ErrorPage from "./ErrorPage";
 import EmptyState from "./EmptyState";
 import Spinner from "./Spinner";
+import { Link } from "react-router-dom";
 
 const FALLBACK_PHOTO =
   "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
@@ -99,6 +100,11 @@ const Connections = () => {
                   {user.about}
                 </p>
               )}
+              {user && (<Link to={"/chat/"+user._id}>
+                <button className="btn btn-primary flex-1 sm:flex-none">
+                  Start a Chat
+                </button>
+              </Link>)}
             </div>
           </article>
         ))}
