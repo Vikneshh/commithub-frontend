@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
@@ -71,38 +71,104 @@ const CheckIcon = ({ className }) => (
   </svg>
 );
 
+const ActiveMembershipCard = ({ plan }) => {
+  const accent = accentClasses[plan.accent];
+
+  return (
+    <article
+      className={`animate-fade-up card relative mx-auto max-w-2xl overflow-hidden border bg-base-200 shadow-md ${accent.ring}`}
+    >
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 -top-24 h-48 bg-linear-to-b ${accent.glow} blur-2xl`}
+      />
+
+      <span className="badge badge-success absolute right-4 top-4 font-medium">
+        Active
+      </span>
+
+      <div className="card-body relative gap-5 p-7">
+        <div className="flex items-center gap-3">
+          <span className="text-4xl">{plan.emoji}</span>
+          <div>
+            <h2 className={`text-2xl font-bold ${accent.text}`}>
+              {plan.name} membership
+            </h2>
+            <p className="mt-1 text-sm text-base-content/60">{plan.tagline}</p>
+          </div>
+        </div>
+
+        <div className="divider my-0" />
+
+        <p className="text-sm font-medium text-base-content/70">
+          What you have unlocked
+        </p>
+        <ul className="grid gap-2.5 text-sm sm:grid-cols-2">
+          {plan.features.map((feature) => (
+            <li key={feature} className="flex gap-2">
+              <CheckIcon className={accent.check} />
+              <span className="text-base-content/80">{feature}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  );
+};
+
 const Payment = () => {
   const user = useSelector((store) => store.user);
+  const [activeMembership, setActiveMembership] = useState(null);
+  const [isCheckingMembership, setIsCheckingMembership] = useState(true);
   const [pendingPlan, setPendingPlan] = useState(null);
   const [error, setError] = useState("");
+
+  const activePlan = plans.find((plan) => plan.id === activeMembership);
+
+  const verifyUserPremium = () =>
+    axios
+      .get(`${BASE_URL}/payment/verify`, { withCredentials: true })
+      .then((res) =>
+        setActiveMembership(
+          res.data.isPremium ? res.data.membershipType : null,
+        ),
+      )
+      .catch((err) => console.error(err))
+      .finally(() => setIsCheckingMembership(false));
+
+  useEffect(() => {
+    verifyUserPremium();
+  }, []);
 
   const handleBuy = async (plan) => {
     setError("");
     setPendingPlan(plan.id);
-    try { 
+    try {
       const order = await axios.post(
         `${BASE_URL}/payment/create`,
         { membershipType: plan.id },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
-      const {keyId,currency,amount,orderId,notes}=order.data
+      const { keyId, currency, amount, orderId, notes } = order.data;
 
-       // Open Razorpay Checkout
+      // Open Razorpay Checkout
       const options = {
-        key: keyId, 
-        amount, 
+        key: keyId,
+        amount,
         currency,
-        name: 'CommitHub',
-        description: 'Where developers connect, one click at a time.',
-        order_id:orderId, 
+        name: "CommitHub",
+        description: "Where developers connect, one click at a time.",
+        order_id: orderId,
         prefill: {
-          name:`${notes.firstName}  ${notes.lastName}`,
+          name: `${notes.firstName}  ${notes.lastName}`,
           email: `${notes.email}`,
         },
         theme: {
-          color: '#F37254'
+          color: "#F37254",
         },
+        // On successful payment on the opened dialog means this handler function will be called or else it wont
+        handler: verifyUserPremium,
       };
 
       const rzp = new window.Razorpay(options);
@@ -120,16 +186,29 @@ const Payment = () => {
       <header className="animate-fade-up mb-10 text-center">
         <span className="badge badge-ghost mb-4 gap-1">✨ Membership</span>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Upgrade your{" "}
-          <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
-            CommitHub
-          </span>{" "}
-          experience
+          {activePlan ? (
+            <>
+              You&apos;re a{" "}
+              <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
+                {activePlan.name}
+              </span>{" "}
+              member
+            </>
+          ) : (
+            <>
+              Upgrade your{" "}
+              <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
+                CommitHub
+              </span>{" "}
+              experience
+            </>
+          )}
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base-content/70">
           {user?.firstName ? `Hey ${user.firstName}! ` : ""}
-          Pick a plan and unlock chat, unlimited requests and a badge that makes
-          your profile stand out.
+          {activePlan
+            ? `Your ${activePlan.name} membership is active — everything below is already unlocked for you.`
+            : "Pick a plan and unlock chat, unlimited requests and a badge that makes your profile stand out."}
         </p>
       </header>
 
@@ -139,82 +218,92 @@ const Payment = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {plans.map((plan, i) => {
-          const a = accentClasses[plan.accent];
-          const isPending = pendingPlan === plan.id;
+      {isCheckingMembership ? (
+        <div className="flex justify-center py-16">
+          <span className="loading loading-spinner loading-lg text-primary" />
+        </div>
+      ) : activePlan ? (
+        <ActiveMembershipCard plan={activePlan} />
+      ) : (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {plans.map((plan, index) => {
+            const accent = accentClasses[plan.accent];
+            const isPlanPending = pendingPlan === plan.id;
 
-          return (
-            <article
-              key={plan.id}
-              style={{ animationDelay: `${i * 80}ms` }}
-              className={`hover-lift animate-fade-up card relative overflow-hidden border bg-base-200 shadow-md ${a.ring}`}
-            >
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 -top-24 h-48 bg-linear-to-b ${a.glow} blur-2xl`}
-              />
+            return (
+              <article
+                key={plan.id}
+                style={{ animationDelay: `${index * 80}ms` }}
+                className={`hover-lift animate-fade-up card relative overflow-hidden border bg-base-200 shadow-md ${accent.ring}`}
+              >
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 -top-24 h-48 bg-linear-to-b ${accent.glow} blur-2xl`}
+                />
 
-              {plan.popular && (
-                <span className="badge badge-primary absolute right-4 top-4 font-medium">
-                  Most popular
-                </span>
-              )}
+                {plan.popular && (
+                  <span className="badge badge-primary absolute right-4 top-4 font-medium">
+                    Most popular
+                  </span>
+                )}
 
-              <div className="card-body relative h-full gap-5 p-7">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl">{plan.emoji}</span>
-                    <h2 className={`text-xl font-bold ${a.text}`}>
-                      {plan.name}
-                    </h2>
+                <div className="card-body relative h-full gap-5 p-7">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl">{plan.emoji}</span>
+                      <h2 className={`text-xl font-bold ${accent.text}`}>
+                        {plan.name}
+                      </h2>
+                    </div>
+                    <p className="mt-1 text-sm text-base-content/60">
+                      {plan.tagline}
+                    </p>
                   </div>
-                  <p className="mt-1 text-sm text-base-content/60">
-                    {plan.tagline}
-                  </p>
+
+                  <div className="flex items-end gap-1">
+                    <span className="text-4xl font-extrabold tracking-tight">
+                      ₹{plan.price}
+                    </span>
+                    <span className="mb-1 text-sm text-base-content/60">
+                      / {plan.period}
+                    </span>
+                  </div>
+
+                  <ul className="flex flex-1 flex-col gap-2.5 text-sm">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex gap-2">
+                        <CheckIcon className={accent.check} />
+                        <span className="text-base-content/80">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    onClick={() => handleBuy(plan)}
+                    disabled={Boolean(pendingPlan)}
+                    className={`btn mt-auto w-full ${accent.btn}`}
+                  >
+                    {isPlanPending ? (
+                      <>
+                        <span className="loading loading-spinner loading-sm" />
+                        Redirecting…
+                      </>
+                    ) : (
+                      `Get ${plan.name}`
+                    )}
+                  </button>
                 </div>
-
-                <div className="flex items-end gap-1">
-                  <span className="text-4xl font-extrabold tracking-tight">
-                    ₹{plan.price}
-                  </span>
-                  <span className="mb-1 text-sm text-base-content/60">
-                    / {plan.period}
-                  </span>
-                </div>
-
-                <ul className="flex flex-1 flex-col gap-2.5 text-sm">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex gap-2">
-                      <CheckIcon className={a.check} />
-                      <span className="text-base-content/80">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <button
-                  type="button"
-                  onClick={() => handleBuy(plan)}
-                  disabled={Boolean(pendingPlan)}
-                  className={`btn mt-auto w-full ${a.btn}`}
-                >
-                  {isPending ? (
-                    <>
-                      <span className="loading loading-spinner loading-sm" />
-                      Redirecting…
-                    </>
-                  ) : (
-                    `Get ${plan.name}`
-                  )}
-                </button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
 
       <p className="mt-8 text-center text-xs text-base-content/50">
-        Payments are processed securely. Cancel anytime — see our{" "}
+        {activePlan
+          ? "Thanks for supporting CommitHub. Questions about your membership? See our "
+          : "Payments are processed securely. Cancel anytime — see our "}
         <a href="/refund-policy" className="link link-hover text-primary">
           refund policy
         </a>
