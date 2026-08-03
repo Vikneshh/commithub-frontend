@@ -1,48 +1,30 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-
+import { useSelector } from "react-redux";
+import { createSocketConnection } from "../utils/socket";
 const DUMMY_USER = {
   firstName: "Ada",
   lastName: "Lovelace",
-  photoUrl: "https://avatar.iran.liara.run/public/girl",
+  photoUrl: "https://images.pexels.com/photos/34232430/pexels-photo-34232430.jpeg",
   headline: "Full Stack Developer · React & Node",
 };
 
-const DUMMY_MESSAGES = [
-  {
-    id: 1,
-    self: false,
-    text: "Hey! Saw your profile on the feed — you work with React and Node too?",
-    time: "10:24 AM",
-  },
-  {
-    id: 2,
-    self: true,
-    text: "Hey Ada! Yep, mostly MERN stack. Currently building a devTinder style app 😄",
-    time: "10:26 AM",
-  },
-  {
-    id: 3,
-    self: false,
-    text: "That's awesome. Are you using socket.io for the chat part?",
-    time: "10:27 AM",
-  },
-  {
-    id: 4,
-    self: true,
-    text: "That's the plan! Right now this window is just static UI though.",
-    time: "10:28 AM",
-  },
-  {
-    id: 5,
-    self: false,
-    text: "Ship it 🚀 Let me know if you want a pair-programming session this weekend.",
-    time: "10:30 AM",
-  },
-];
-
 const Chat = () => {
+  const user = useSelector((store) => store.user);
   const { toUserId } = useParams();
+  const [messages, setMessages] = useState([{ text: "Hello world" }]);
+  const userId = user?._id;
+
+  useEffect(() => {
+    const socket = createSocketConnection();
+    // After the page loads, quickly join the chat by using the socket emit.
+    socket.emit("joinChat", { userId, toUserId });
+
+    return () => {
+      // as soon as the page unmounts disconnect the socket
+      socket.disconnect();
+    };
+  }, []);
 
   return (
     <div className="flex justify-center px-4 py-6 bg-base-200 min-h-[calc(100vh-8rem)]">
@@ -69,7 +51,7 @@ const Chat = () => {
         <div className="flex-1 px-4 py-6 space-y-1 overflow-y-auto h-[60vh] bg-base-200/40">
           <div className="divider text-xs opacity-60">Today</div>
 
-          {DUMMY_MESSAGES.map((msg) => (
+          {messages.map((msg) => (
             <div
               key={msg.id}
               className={`chat ${msg.self ? "chat-end" : "chat-start"}`}
@@ -113,18 +95,15 @@ const Chat = () => {
 
         {/* Composer */}
         <div className="flex items-center gap-2 px-4 py-3 border-t bg-base-100 border-base-300">
-          <button className="btn btn-ghost btn-circle btn-sm" title="Attach">
+          {/* <button className="btn btn-ghost btn-circle btn-sm" title="Attach">
             📎
-          </button>
+          </button> */}
           <input
             type="text"
             placeholder={`Message ${DUMMY_USER.firstName}...`}
             className="flex-1 input input-bordered"
-            disabled
           />
-          <button className="btn btn-primary" disabled>
-            Send
-          </button>
+          <button className="btn btn-primary">Send</button>
         </div>
 
         <p className="px-4 pb-3 text-[10px] text-center opacity-40">
