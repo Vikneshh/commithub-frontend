@@ -12,7 +12,7 @@ const plans = [
     name: "Silver",
     tagline: "For devs getting started",
     price: 499,
-    period: "3 months",
+    period: "Lifetime",
     emoji: "🥈",
     accent: "secondary",
     features: [
@@ -27,7 +27,7 @@ const plans = [
     name: "Gold",
     tagline: "For devs who ship daily",
     price: 899,
-    period: "3 months",
+    period: "Lifetime",
     emoji: "🥇",
     accent: "primary",
     popular: true,
@@ -194,7 +194,9 @@ const Payment = () => {
       rzp.open();
     } catch (err) {
       console.error(err);
-      setError(err.message && !err.response ? err.message : getErrorMessage(err));
+      setError(
+        err.message && !err.response ? err.message : getErrorMessage(err),
+      );
     } finally {
       setPendingPlan(null);
     }
