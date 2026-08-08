@@ -4,6 +4,8 @@ import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { removeUser } from "../utils/userSlice";
 import { useTheme } from "../utils/useTheme";
+import { getMembership } from "../utils/premium";
+import { VerifiedTick } from "./PremiumBadge";
 
 const FALLBACK_AVATAR =
   "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
@@ -20,6 +22,7 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
+  const { isPremium, tier } = getMembership(user);
 
   const handleLogout = async () => {
     try {
@@ -82,10 +85,16 @@ const Navbar = () => {
                 <div
                   tabIndex={0}
                   role="button"
-                  className="btn btn-ghost btn-circle avatar"
+                  className="btn btn-ghost btn-circle avatar relative"
                   aria-label="Open account menu"
                 >
-                  <div className="w-9 rounded-full ring-2 ring-primary/40 ring-offset-2 ring-offset-base-100">
+                  <div
+                    className={`w-9 rounded-full ring-2 ring-offset-2 ring-offset-base-100 ${
+                      isPremium
+                        ? `premium-ring ${tier.ring}`
+                        : "ring-primary/40"
+                    }`}
+                  >
                     <img
                       src={user.photoUrl || FALLBACK_AVATAR}
                       alt={`${user.firstName}'s avatar`}
@@ -94,13 +103,19 @@ const Navbar = () => {
                       }}
                     />
                   </div>
+                  {isPremium && (
+                    <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-base-100 p-px">
+                      <VerifiedTick user={user} className="h-4 w-4" />
+                    </span>
+                  )}
                 </div>
                 <ul
                   tabIndex={0}
                   className="menu dropdown-content menu-sm z-50 mt-3 w-56 gap-1 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
                 >
-                  <li className="menu-title truncate">
-                    Hi, {user.firstName} 👋
+                  <li className="menu-title flex-row items-center gap-1.5 truncate">
+                    <span className="truncate">Hi, {user.firstName} 👋</span>
+                    <VerifiedTick user={user} className="h-4 w-4" />
                   </li>
                   <li className="md:hidden">
                     <Link to="/" onClick={closeMenu}>
@@ -132,8 +147,17 @@ const Navbar = () => {
                       onClick={closeMenu}
                       className="justify-between"
                     >
-                      Premium
-                      <span className="badge badge-secondary badge-sm">Pro</span>
+                      {isPremium ? "Your membership" : "Premium"}
+                      {isPremium ? (
+                        <span
+                          className={`badge badge-sm gap-1 border font-medium ${tier.chip}`}
+                        >
+                          <span aria-hidden="true">{tier.emoji}</span>
+                          {tier.label}
+                        </span>
+                      ) : (
+                        <span className="badge badge-secondary badge-sm">Pro</span>
+                      )}
                     </Link>
                   </li>
                   <li>

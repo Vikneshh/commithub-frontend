@@ -6,6 +6,8 @@ import { addRequests, removeRequest } from "../utils/requestsSlice";
 import ErrorPage from "./ErrorPage";
 import EmptyState from "./EmptyState";
 import Spinner from "./Spinner";
+import { getMembership } from "../utils/premium";
+import { PremiumAvatar, PremiumChip, VerifiedTick } from "./PremiumBadge";
 
 const FALLBACK_PHOTO =
   "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
@@ -97,28 +99,39 @@ const Requests = () => {
         {requests.map((req, i) => {
           const person = req.fromUserId || {};
           const busy = pendingId === req._id;
+          const { isPremium, tier } = getMembership(person);
           return (
             <article
               key={req._id}
               style={{ animationDelay: `${Math.min(i * 60, 400)}ms` }}
-              className="animate-fade-up card border border-base-300 bg-base-200 shadow-md"
+              className={`animate-fade-up card border bg-base-200 shadow-md ${
+                isPremium ? tier.card : "border-base-300"
+              }`}
             >
               <div className="card-body flex-col items-center gap-4 p-5 sm:flex-row sm:justify-between">
                 <div className="flex items-center gap-4">
-                  <img
-                    src={person.photoUrl || FALLBACK_PHOTO}
-                    alt={`${person.firstName || "Developer"}'s avatar`}
-                    loading="lazy"
-                    className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-primary/30 ring-offset-2 ring-offset-base-200"
-                    onError={(e) => {
-                      e.currentTarget.src = FALLBACK_PHOTO;
-                    }}
-                  />
+                  <PremiumAvatar user={person} className="shrink-0">
+                    <img
+                      src={person.photoUrl || FALLBACK_PHOTO}
+                      alt={`${person.firstName || "Developer"}'s avatar`}
+                      loading="lazy"
+                      className={`h-16 w-16 rounded-full object-cover ${
+                        isPremium
+                          ? ""
+                          : "ring-2 ring-primary/30 ring-offset-2 ring-offset-base-200"
+                      }`}
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_PHOTO;
+                      }}
+                    />
+                  </PremiumAvatar>
                   <div className="text-center sm:text-left">
-                    <h2 className="text-lg font-semibold">
+                    <h2 className="flex items-center justify-center gap-1.5 text-lg font-semibold sm:justify-start">
                       {cap(person.firstName)} {cap(person.lastName)}
+                      <VerifiedTick user={person} />
                     </h2>
                     <div className="mt-1 flex flex-wrap justify-center gap-2 sm:justify-start">
+                      <PremiumChip user={person} />
                       {person.age && (
                         <span className="badge badge-ghost badge-sm">
                           {person.age} yrs

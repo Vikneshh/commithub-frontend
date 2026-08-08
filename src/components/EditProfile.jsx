@@ -182,7 +182,17 @@ const EditProfile = ({ user }) => {
 
         <div className="flex justify-center lg:sticky lg:top-24">
           <UserCard
-            user={{ firstName, lastName, photoUrl, age, gender, about }}
+            user={{
+              firstName,
+              lastName,
+              photoUrl,
+              age,
+              gender,
+              about,
+              // pass these along so the preview shows the tick too
+              isPremium: user.isPremium,
+              membershipType: user.membershipType,
+            }}
             preview
           />
         </div>

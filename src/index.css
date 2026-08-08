@@ -129,6 +129,16 @@
   transform: translateY(-4px);
 }
 
+/* slow glow on premium avatars so the ring looks like a status and not a border */
+@keyframes dt-premium-pulse {
+  0%,
+  100% { box-shadow: 0 0 0 0 transparent; }
+  50%  { box-shadow: 0 0 0 5px color-mix(in oklab, var(--tw-ring-color, transparent) 35%, transparent); }
+}
+.premium-ring {
+  animation: dt-premium-pulse 3.2s ease-in-out infinite;
+}
+
 .btn:active {
   transform: translateY(1px) scale(0.99);
 }

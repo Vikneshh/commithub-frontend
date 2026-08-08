@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
@@ -7,11 +7,21 @@ import ErrorPage from "./ErrorPage";
 import EmptyState from "./EmptyState";
 import Spinner from "./Spinner";
 import { Link } from "react-router-dom";
+import { getMembership } from "../utils/premium";
+import { PremiumAvatar, PremiumChip, VerifiedTick } from "./PremiumBadge";
 
 const FALLBACK_PHOTO =
   "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+
+// gold shows up first, then silver, then everyone else
+const rank = (user) => {
+  const tier = getMembership(user).tier?.id;
+  if (tier === "gold") return 0;
+  if (tier === "silver") return 1;
+  return 2;
+};
 
 const Connections = () => {
   const connections = useSelector((store) => store.connections);
@@ -19,6 +29,11 @@ const Connections = () => {
   const [loading, setLoading] = useState(!connections);
   const [error, setError] = useState(false);
   const didFetch = useRef(false);
+
+  const sortedConnections = useMemo(
+    () => (connections ? [...connections].sort((a, b) => rank(a) - rank(b)) : []),
+    [connections],
+  );
 
   const load = async () => {
     try {
@@ -68,26 +83,38 @@ const Connections = () => {
         Your connections
       </h1>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {connections.map((user, i) => (
+        {sortedConnections.map((user, i) => {
+          const { isPremium, tier } = getMembership(user);
+          return (
           <article
             key={user._id}
             style={{ animationDelay: `${Math.min(i * 60, 400)}ms` }}
-            className="hover-lift animate-fade-up card border border-base-300 bg-base-200 shadow-md"
+            className={`hover-lift animate-fade-up card border bg-base-200 shadow-md ${
+              isPremium ? tier.card : "border-base-300"
+            }`}
           >
             <div className="card-body items-center gap-2 p-6 text-center">
-              <img
-                src={user.photoUrl || FALLBACK_PHOTO}
-                alt={`${user.firstName}'s avatar`}
-                loading="lazy"
-                className="h-24 w-24 rounded-full object-cover ring-2 ring-primary/30 ring-offset-2 ring-offset-base-200"
-                onError={(e) => {
-                  e.currentTarget.src = FALLBACK_PHOTO;
-                }}
-              />
-              <h2 className="mt-2 text-lg font-semibold">
+              <PremiumAvatar user={user}>
+                <img
+                  src={user.photoUrl || FALLBACK_PHOTO}
+                  alt={`${user.firstName}'s avatar`}
+                  loading="lazy"
+                  className={`h-24 w-24 rounded-full object-cover ${
+                    isPremium
+                      ? ""
+                      : "ring-2 ring-primary/30 ring-offset-2 ring-offset-base-200"
+                  }`}
+                  onError={(e) => {
+                    e.currentTarget.src = FALLBACK_PHOTO;
+                  }}
+                />
+              </PremiumAvatar>
+              <h2 className="mt-2 flex items-center justify-center gap-1.5 text-lg font-semibold">
                 {cap(user.firstName)} {cap(user.lastName)}
+                <VerifiedTick user={user} />
               </h2>
               <div className="flex flex-wrap justify-center gap-2">
+                <PremiumChip user={user} />
                 {user.age && (
                   <span className="badge badge-ghost">{user.age} yrs</span>
                 )}
@@ -107,7 +134,8 @@ const Connections = () => {
               </Link>)}
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

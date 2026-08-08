@@ -3,6 +3,8 @@ import { useDispatch } from "react-redux";
 import axios from "axios";
 import { removeUserFromFeed } from "../utils/feedSlice";
 import { BASE_URL } from "../utils/constants";
+import { getMembership } from "../utils/premium";
+import { VerifiedTick } from "./PremiumBadge";
 
 const FALLBACK_PHOTO =
   "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
@@ -34,6 +36,7 @@ const UserCard = ({ user, preview = false }) => {
   const { firstName, lastName, photoUrl, age, gender, about } = user || {};
   const dispatch = useDispatch();
   const [pending, setPending] = useState(null);
+  const { isPremium, tier } = getMembership(user);
 
   const handleUserChoice = async (status) => {
     if (!user?._id) return;
@@ -52,8 +55,20 @@ const UserCard = ({ user, preview = false }) => {
   };
 
   return (
-    <article className="hover-lift animate-scale-in card w-full max-w-sm overflow-hidden border border-base-300 bg-base-200 shadow-xl">
+    <article
+      className={`hover-lift animate-scale-in card w-full max-w-sm overflow-hidden border bg-base-200 shadow-xl ${
+        isPremium ? tier.card : "border-base-300"
+      }`}
+    >
       <figure className="relative aspect-4/5 w-full bg-base-300">
+        {isPremium && (
+          <span
+            className={`badge badge-sm absolute left-3 top-3 z-10 gap-1 border font-medium backdrop-blur-sm ${tier.chip}`}
+          >
+            <span aria-hidden="true">{tier.emoji}</span>
+            {tier.label} member
+          </span>
+        )}
         <img
           src={photoUrl || FALLBACK_PHOTO}
           alt={`${firstName || "Developer"}'s profile`}
@@ -64,9 +79,12 @@ const UserCard = ({ user, preview = false }) => {
           }}
         />
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-4 pt-10">
-          <h2 className="text-xl font-bold text-white">
-            {cap(firstName)} {cap(lastName)}
-            {age ? <span className="font-normal">, {age}</span> : null}
+          <h2 className="flex items-center gap-1.5 text-xl font-bold text-white">
+            <span>
+              {cap(firstName)} {cap(lastName)}
+              {age ? <span className="font-normal">, {age}</span> : null}
+            </span>
+            <VerifiedTick user={user} className="h-5 w-5 drop-shadow" />
           </h2>
           {gender && (
             <span className="badge badge-sm mt-1 border-none bg-white/20 text-white">

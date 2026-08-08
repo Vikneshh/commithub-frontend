@@ -3,6 +3,8 @@ import { useSelector } from "react-redux";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { getErrorMessage } from "../utils/getErrorMessage";
+import { loadRazorpay } from "../utils/loadRazorpay";
+import { VerifiedTick } from "./PremiumBadge";
 
 const plans = [
   {
@@ -14,10 +16,10 @@ const plans = [
     emoji: "🥈",
     accent: "secondary",
     features: [
+      "Blue verified tick beside your name",
       "Chat with your connections",
       "100 connection requests / day",
       "Silver badge on your profile",
-      "Standard profile visibility",
     ],
   },
   {
@@ -31,6 +33,7 @@ const plans = [
     popular: true,
     features: [
       "Everything in Silver",
+      "Gold verified tick beside your name",
       "Unlimited connection requests",
       "Gold badge + priority in the feed",
       "See who viewed your profile",
@@ -71,8 +74,9 @@ const CheckIcon = ({ className }) => (
   </svg>
 );
 
-const ActiveMembershipCard = ({ plan }) => {
+const ActiveMembershipCard = ({ plan, user }) => {
   const accent = accentClasses[plan.accent];
+  const badgeUser = { isPremium: true, membershipType: plan.id };
 
   return (
     <article
@@ -99,6 +103,18 @@ const ActiveMembershipCard = ({ plan }) => {
         </div>
 
         <div className="divider my-0" />
+
+        <div className="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 p-4">
+          <VerifiedTick user={badgeUser} className="h-9 w-9" />
+          <div>
+            <p className="text-sm font-semibold">Your verified tick is live</p>
+            <p className="mt-0.5 text-xs text-base-content/60">
+              It now shows beside{" "}
+              {user?.firstName ? `“${user.firstName}”` : "your name"} on your
+              card, in connections and on every request you send.
+            </p>
+          </div>
+        </div>
 
         <p className="text-sm font-medium text-base-content/70">
           What you have unlocked
@@ -144,6 +160,9 @@ const Payment = () => {
     setError("");
     setPendingPlan(plan.id);
     try {
+      // grab the checkout script now, not on page load
+      const Razorpay = await loadRazorpay();
+
       const order = await axios.post(
         `${BASE_URL}/payment/create`,
         { membershipType: plan.id },
@@ -171,11 +190,11 @@ const Payment = () => {
         handler: verifyUserPremium,
       };
 
-      const rzp = new window.Razorpay(options);
+      const rzp = new Razorpay(options);
       rzp.open();
     } catch (err) {
       console.error(err);
-      setError(getErrorMessage(err));
+      setError(err.message && !err.response ? err.message : getErrorMessage(err));
     } finally {
       setPendingPlan(null);
     }
@@ -223,7 +242,7 @@ const Payment = () => {
           <span className="loading loading-spinner loading-lg text-primary" />
         </div>
       ) : activePlan ? (
-        <ActiveMembershipCard plan={activePlan} />
+        <ActiveMembershipCard plan={activePlan} user={user} />
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {plans.map((plan, index) => {
@@ -254,6 +273,11 @@ const Payment = () => {
                       <h2 className={`text-xl font-bold ${accent.text}`}>
                         {plan.name}
                       </h2>
+                      <VerifiedTick
+                        user={{ isPremium: true, membershipType: plan.id }}
+                        className="h-5 w-5"
+                        title={`${plan.name} verified tick`}
+                      />
                     </div>
                     <p className="mt-1 text-sm text-base-content/60">
                       {plan.tagline}
