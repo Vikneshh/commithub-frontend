@@ -1,14 +1,13 @@
 import { Link } from "react-router-dom";
-import PrivacyPolicy from "./PrivacyPolicy";
-import TermsAndConditions from "./TermsAndConditions";
-import RefundPolicy from "./RefundPolicy";
 
 const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
     <footer className="mt-auto border-t border-base-300 bg-base-200">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-8 sm:flex-row sm:justify-between">
+      {/* the links need a good 700px before they sit next to the logo and the
+          tagline, so stay stacked until md rather than trying it at sm */}
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-8 md:flex-row md:justify-between">
         <Link
           to="/"
           className="flex items-center gap-2 text-base font-bold tracking-tight"
@@ -23,7 +22,9 @@ const Footer = () => {
           Where developers connect, one click at a time.
         </p>
 
-        <nav className="flex items-center gap-4 text-sm">
+        {/* without the wrap these four sit on one line forever and shove the
+            whole footer off the side of the screen on a phone */}
+        <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
           <Link className="link link-hover text-base-content/70" to={"/privacy-policy"}>Privacy Policy</Link>
           <Link className="link link-hover text-base-content/70" to={"/terms-and-conditions"}>Terms And Conditions</Link>
           <Link className="link link-hover text-base-content/70" to={"/refund-policy"}>Refund Policy</Link>

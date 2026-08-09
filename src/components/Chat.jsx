@@ -1,17 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { createSocketConnection } from "../utils/socket";
+import { useDispatch, useSelector } from "react-redux";
+import { useSocket } from "../utils/socketContext";
+import { addConnection } from "../utils/connectionsSlice";
 import { BASE_URL } from "../utils/constants";
 import { getErrorMessage } from "../utils/getErrorMessage";
+import { PremiumAvatar } from "./PremiumBadge";
 import axios from "axios";
-const DUMMY_USER = {
-  firstName: "Ada",
-  lastName: "Lovelace",
-  photoUrl:
-    "https://images.pexels.com/photos/34232430/pexels-photo-34232430.jpeg",
-  headline: "Full Stack Developer · React & Node",
-};
+
+const FALLBACK_PHOTO =
+  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
 
 // names come out of the db in whatever case they were typed in, tidy them up here
 const capitalize = (name) => {
@@ -49,6 +47,10 @@ const formatDayLabel = (createdAt) => {
 
 const Chat = () => {
   const user = useSelector((store) => store.user);
+  const connections = useSelector((store) => store.connections);
+  const onlineUsers = useSelector((store) => store.onlineUsers);
+  const dispatch = useDispatch();
+  const socket = useSocket();
   const { toUserId } = useParams();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
@@ -56,8 +58,10 @@ const Chat = () => {
   const [error, setError] = useState("");
   const userId = user?._id;
 
-  // the one socket this chat owns, so sending reuses it instead of opening another
-  const socketRef = useRef(null);
+  // the person we're talking to, we already have them in the connections list
+  const toUser = connections?.find((c) => c._id === toUserId);
+  const isToUserOnline = onlineUsers.includes(toUserId);
+
   const messagesBoxRef = useRef(null);
   // whether the user is sitting at the bottom, kept in a ref so it doesn't re-run the scroll effect
   const atBottomRef = useRef(true);
@@ -141,12 +145,36 @@ const Chat = () => {
     };
   }, [toUserId]);
 
+  // if you refresh on the chat page you land here without ever visiting connections,
+  // so there's no name or photo to put in the header. go and get them.
   useEffect(() => {
-    if (!userId) {
+    if (connections || !userId) return;
+
+    let cancelled = false;
+
+    const fetchConnections = async () => {
+      try {
+        const res = await axios.get(`${BASE_URL}/user/connections`, {
+          withCredentials: true,
+        });
+        if (!cancelled) dispatch(addConnection(res?.data?.data ?? res?.data));
+      } catch (err) {
+        // not worth showing an error for, the header stays empty and the messages
+        // underneath still load fine
+        console.error(err);
+      }
+    };
+
+    fetchConnections();
+    return () => {
+      cancelled = true;
+    };
+  }, [connections, userId, dispatch]);
+
+  useEffect(() => {
+    if (!socket || !userId) {
       return;
     }
-    const socket = createSocketConnection();
-    socketRef.current = socket;
 
     // After the page loads, quickly join the chat by using the socket emit.
     // the server works out who we are from the cookie, so only the other id goes up
@@ -162,13 +190,13 @@ const Chat = () => {
     socket.on("messageReceived", handleMessageReceived);
 
     return () => {
-      // as soon as the page unmounts disconnect the socket. take the listener off
-      // first, otherwise a leftover one doubles up every message on the next mount.
+      // take the listener off, otherwise a leftover one doubles up every message on the
+      // next mount. nothing disconnects here anymore since the provider owns the socket,
+      // so we have to step out of the room ourselves.
       socket.off("messageReceived", handleMessageReceived);
-      socket.disconnect();
-      socketRef.current = null;
+      socket.emit("leaveChat", { toUserId });
     };
-  }, [userId, toUserId]);
+  }, [socket, userId, toUserId]);
 
   const sendMessage = (e) => {
     // otherwise the form reloads the whole page
@@ -178,7 +206,6 @@ const Chat = () => {
     if (!newMessage.trim()) return;
 
     // reuse the connection we already joined the room with
-    const socket = socketRef.current;
     if (!socket) return;
 
     socket.emit("sendMessage", {
@@ -194,22 +221,34 @@ const Chat = () => {
     <div className="flex justify-center px-4 py-6 bg-base-200 min-h-[calc(100vh-8rem)]">
       <div className="flex flex-col w-full max-w-3xl overflow-hidden border shadow-xl card bg-base-100 border-base-300">
         {/* Header */}
-        {/* <div className="flex items-center gap-3 px-4 py-3 border-b bg-base-100 border-base-300">
-          <div className="avatar avatar-online">
-            <div className="w-10 rounded-full ring-2 ring-primary/30">
-              <img src={DUMMY_USER.photoUrl} alt={DUMMY_USER.firstName} />
+        {toUser && (
+          <div className="flex items-center gap-3 px-4 py-3 border-b bg-base-100 border-base-300">
+            {/* shrink-0 or a long about below squashes the photo out of shape */}
+            <PremiumAvatar user={toUser} showOnline className="shrink-0">
+              <img
+                src={toUser.photoUrl || FALLBACK_PHOTO}
+                alt={`${toUser.firstName}'s avatar`}
+                className="object-cover w-10 h-10 rounded-full ring-2 ring-primary/30"
+                onError={(e) => {
+                  e.currentTarget.src = FALLBACK_PHOTO;
+                }}
+              />
+            </PremiumAvatar>
+            <div className="min-w-0">
+              <h2 className="font-semibold truncate">
+                {`${capitalize(toUser.firstName)} ${capitalize(toUser.lastName)}`.trim()}
+              </h2>
+              {toUser.about && (
+                <p className="text-xs truncate opacity-60">{toUser.about}</p>
+              )}
             </div>
+            {isToUserOnline && (
+              <div className="ml-auto shrink-0 badge badge-soft badge-success badge-sm">
+                Online
+              </div>
+            )}
           </div>
-          <div className="min-w-0">
-            <h2 className="font-semibold truncate">
-              {DUMMY_USER.firstName} {DUMMY_USER.lastName}
-            </h2>
-            <p className="text-xs truncate opacity-60">{DUMMY_USER.headline}</p>
-          </div>
-          <div className="ml-auto badge badge-soft badge-success badge-sm">
-            Online
-          </div>
-        </div> */}
+        )}
 
         {/* Messages */}
         <div className="relative flex-1">
@@ -229,20 +268,23 @@ const Chat = () => {
               const showDayDivider =
                 dayLabel &&
                 dayLabel !== formatDayLabel(messages[index - 1]?.createdAt);
+              const isMine = user.firstName === msg.firstName;
+              const author = isMine ? user : toUser;
 
               return (
                 <React.Fragment key={index}>
                   {showDayDivider && (
                     <div className="divider text-xs opacity-60">{dayLabel}</div>
                   )}
-                  <div
-                    className={`chat ${user.firstName === msg.firstName ? "chat-end" : "chat-start"}`}
-                  >
+                  <div className={`chat ${isMine ? "chat-end" : "chat-start"}`}>
                     <div className="avatar chat-image">
                       <div className="w-8 rounded-full">
                         <img
-                          src={DUMMY_USER.photoUrl}
-                          alt={DUMMY_USER.firstName}
+                          src={author?.photoUrl || FALLBACK_PHOTO}
+                          alt={msg.firstName}
+                          onError={(e) => {
+                            e.currentTarget.src = FALLBACK_PHOTO;
+                          }}
                         />
                       </div>
                     </div>

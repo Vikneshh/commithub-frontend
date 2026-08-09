@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { appStore } from "./utils/appStore";
+import { SocketProvider } from "./utils/SocketProvider";
 import Body from "./components/Body";
 import Spinner from "./components/Spinner";
 import Chat from "./components/Chat";
@@ -20,26 +21,30 @@ const NotFound = lazy(() => import("./components/NotFound"));
 function App() {
   return (
     <Provider store={appStore}>
-      <BrowserRouter>
-        <Suspense fallback={<Spinner />}>
-          <Routes>
-            <Route path="/" element={<Body />}>
-              <Route index element={<Feed />} />
-              <Route path="login" element={<Login />} />
-              <Route path="profile" element={<Profile />} />
-              <Route path="connections" element={<Connections />} />
-              <Route path="requests" element={<Requests />} />
-              <Route path="premium" element={<Premium />} />
-              <Route path="chat/:toUserId" element={<Chat />} />
-              <Route path="privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="terms-and-conditions" element={<TermsAndConditions />}
-              />
-              <Route path="refund-policy" element={<RefundPolicy />} />
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
+      <SocketProvider>
+        <BrowserRouter>
+          <Suspense fallback={<Spinner />}>
+            <Routes>
+              <Route path="/" element={<Body />}>
+                <Route index element={<Feed />} />
+                <Route path="login" element={<Login />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="connections" element={<Connections />} />
+                <Route path="requests" element={<Requests />} />
+                <Route path="premium" element={<Premium />} />
+                <Route path="chat/:toUserId" element={<Chat />} />
+                <Route path="privacy-policy" element={<PrivacyPolicy />} />
+                <Route
+                  path="terms-and-conditions"
+                  element={<TermsAndConditions />}
+                />
+                <Route path="refund-policy" element={<RefundPolicy />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </SocketProvider>
     </Provider>
   );
 }

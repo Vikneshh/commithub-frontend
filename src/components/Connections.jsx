@@ -23,6 +23,52 @@ const rank = (user) => {
   return 2;
 };
 
+// two lines by default with a read more underneath, but only when there's actually
+// something hidden. no point offering to expand an about that already fits.
+const About = ({ text }) => {
+  const [expanded, setExpanded] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+  const textRef = useRef(null);
+
+  useEffect(() => {
+    const el = textRef.current;
+    // once we know it's too long that doesn't change, and while it's open the
+    // clamp is off so there's nothing left to measure
+    if (!el || expanded || canExpand) return;
+
+    // the card resizes as the grid reflows, so watch it rather than measuring the
+    // one time and hoping the layout never moves
+    const observer = new ResizeObserver(() => {
+      setCanExpand(el.scrollHeight > el.clientHeight + 1);
+    });
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [text, expanded, canExpand]);
+
+  return (
+    <>
+      <p
+        ref={textRef}
+        className={`mt-1 text-sm text-base-content/70 ${
+          expanded ? "" : "line-clamp-2"
+        }`}
+      >
+        {text}
+      </p>
+      {canExpand && (
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          className="text-xs font-medium text-primary hover:underline"
+        >
+          {expanded ? "Show less" : "Read more"}
+        </button>
+      )}
+    </>
+  );
+};
+
 const Connections = () => {
   const connections = useSelector((store) => store.connections);
   const dispatch = useDispatch();
@@ -93,8 +139,8 @@ const Connections = () => {
               isPremium ? tier.card : "border-base-300"
             }`}
           >
-            <div className="card-body items-center gap-2 p-6 text-center">
-              <PremiumAvatar user={user}>
+            <div className="card-body flex h-full flex-col items-center gap-2 p-6 text-center">
+              <PremiumAvatar user={user} showOnline>
                 <img
                   src={user.photoUrl || FALLBACK_PHOTO}
                   alt={`${user.firstName}'s avatar`}
@@ -122,16 +168,14 @@ const Connections = () => {
                   <span className="badge badge-ghost">{cap(user.gender)}</span>
                 )}
               </div>
-              {user.about && (
-                <p className="mt-1 line-clamp-2 text-sm text-base-content/70">
-                  {user.about}
-                </p>
-              )}
-              {user && (<Link to={"/chat/"+user._id}>
-                <button className="btn btn-primary flex-1 sm:flex-none">
-                  Start a Chat
-                </button>
-              </Link>)}
+              {/* always here even with nothing in it, it's what pushes the button
+                  down so every card in the row lines up */}
+              <div className="flex w-full flex-1 flex-col items-center gap-1">
+                {user.about && <About text={user.about} />}
+              </div>
+              <Link to={"/chat/" + user._id} className="mt-2">
+                <button className="btn btn-primary">Start a Chat</button>
+              </Link>
             </div>
           </article>
           );
