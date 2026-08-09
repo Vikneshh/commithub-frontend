@@ -13,7 +13,7 @@ const Footer = () => {
           className="flex items-center gap-2 text-base font-bold tracking-tight"
         >
           <span className="text-lg">🧑‍💻</span>
-          <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
+          <span className="font-display bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
             CommitHub
           </span>
         </Link>

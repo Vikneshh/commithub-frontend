@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
 @import "tailwindcss";
 @plugin "daisyui" {
   themes: false;
@@ -14,31 +14,36 @@
   --color-base-300: #e7e9ee;
   --color-base-content: #1a1d24;
 
-  --color-primary: #6366f1;
+  /* violet and not indigo, indigo is close enough to blue that every button in the
+     app read as a generic blue one */
+  --color-primary: #7c3aed;
   --color-primary-content: #ffffff;
-  --color-secondary: #a855f7;
+  --color-secondary: #9333ea;
   --color-secondary-content: #ffffff;
-  --color-accent: #ec4899;
+  --color-accent: #db2777;
   --color-accent-content: #ffffff;
   --color-neutral: #1a1d24;
   --color-neutral-content: #ffffff;
 
-  --color-info: #3b82f6;
+  --color-info: #0ea5e9;
   --color-info-content: #ffffff;
-  --color-success: #16a34a;
+  /* emerald so it matches the dark theme's green, the old one was a different hue */
+  --color-success: #059669;
   --color-success-content: #ffffff;
   --color-warning: #f59e0b;
-  --color-warning-content: #ffffff;
-  --color-error: #ef4444;
+  /* white on amber is about 2:1, unreadable. don't put it back. */
+  --color-warning-content: #1a1d24;
+  --color-error: #dc2626;
   --color-error-content: #ffffff;
 
   --radius-selector: 0.5rem;
-  --radius-field: 0.65rem;
-  --radius-box: 1rem;
+  --radius-field: 1rem;
+  --radius-box: 1.25rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 1;
+  /* 0 kills daisy's gradient sheen on filled buttons, we want them flat */
+  --depth: 0;
   --noise: 0;
 }
 
@@ -53,7 +58,8 @@
   --color-base-300: #1f2430;
   --color-base-content: #e6e8ee;
 
-  --color-primary: #818cf8;
+  /* same move as the light theme, off the indigo and onto violet */
+  --color-primary: #a78bfa;
   --color-primary-content: #0b0d12;
   --color-secondary: #c084fc;
   --color-secondary-content: #0b0d12;
@@ -62,7 +68,7 @@
   --color-neutral: #e6e8ee;
   --color-neutral-content: #0f1117;
 
-  --color-info: #60a5fa;
+  --color-info: #38bdf8;
   --color-info-content: #0b0d12;
   --color-success: #34d399;
   --color-success-content: #0b0d12;
@@ -72,12 +78,13 @@
   --color-error-content: #0b0d12;
 
   --radius-selector: 0.5rem;
-  --radius-field: 0.65rem;
-  --radius-box: 1rem;
+  --radius-field: 1rem;
+  --radius-box: 1.25rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 1;
+  /* 0 kills daisy's gradient sheen on filled buttons, we want them flat */
+  --depth: 0;
   --noise: 0;
 }
 
@@ -98,9 +105,17 @@
     outline-offset: 2px;
   }
 
+  /* headings only, it's not a face you want to read a paragraph of */
   h1, h2, h3, h4 {
+    font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
+}
+
+/* for the bits that read as headings without being one, mainly the logo */
+.font-display {
+  font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 @keyframes dt-fade-in {
@@ -116,9 +131,11 @@
   to   { opacity: 1; transform: scale(1); }
 }
 
-.animate-fade-in  { animation: dt-fade-in 0.4s ease both; }
-.animate-fade-up  { animation: dt-fade-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-.animate-scale-in { animation: dt-scale-in 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+/* backwards and not both. with both, the animation keeps hold of transform after it
+   finishes, which silently kills hover-lift on anything it's sitting on. */
+.animate-fade-in  { animation: dt-fade-in 0.4s ease backwards; }
+.animate-fade-up  { animation: dt-fade-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.animate-scale-in { animation: dt-scale-in 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
 
 .hover-lift {
   transition:
@@ -139,8 +156,62 @@
   animation: dt-premium-pulse 3.2s ease-in-out infinite;
 }
 
-.btn:active {
-  transform: translateY(1px) scale(0.99);
+/* quicker than the cards on purpose, a button should feel like it reacts */
+.btn {
+  transition:
+    transform 0.15s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn:hover:not(:disabled, .btn-disabled, .btn-link, .btn-ghost) {
+  transform: translateY(-1px);
+  /* not currentColor, on a filled button that's the white text and you get a white shadow */
+  box-shadow: 0 4px 14px -6px color-mix(in oklab, var(--color-base-content) 55%, transparent);
+}
+
+/* grey until you go near them, the colour on hover is what says which one is which */
+.btn-swipe {
+  color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  border-color: var(--color-base-300);
+  background-color: var(--color-base-100);
+}
+.btn-swipe-no:hover:not(:disabled, .btn-disabled) {
+  color: var(--color-error);
+  border-color: var(--color-error);
+  box-shadow: 0 6px 18px -8px var(--color-error);
+}
+.btn-swipe-yes:hover:not(:disabled, .btn-disabled) {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 18px -8px var(--color-accent);
+}
+/* accepting a request isn't the same yes as the feed heart, so green not pink */
+.btn-swipe-ok:hover:not(:disabled, .btn-disabled) {
+  color: var(--color-success);
+  border-color: var(--color-success);
+  box-shadow: 0 6px 18px -8px var(--color-success);
+}
+
+.btn:active:not(:disabled, .btn-disabled) {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
+}
+
+.btn svg {
+  transition: transform 0.15s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.btn:hover:not(:disabled, .btn-disabled) svg {
+  transform: scale(1.1);
+}
+
+.btn:disabled,
+.btn.btn-disabled,
+.btn.btn-active[aria-busy="true"] {
+  transform: none;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

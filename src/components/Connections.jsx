@@ -9,6 +9,7 @@ import Spinner from "./Spinner";
 import { Link } from "react-router-dom";
 import { getMembership } from "../utils/premium";
 import { PremiumAvatar, PremiumChip, VerifiedTick } from "./PremiumBadge";
+import { ChatIcon } from "./Icons";
 
 const FALLBACK_PHOTO =
   "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
@@ -168,13 +169,16 @@ const Connections = () => {
                   <span className="badge badge-ghost">{cap(user.gender)}</span>
                 )}
               </div>
-              {/* always here even with nothing in it, it's what pushes the button
-                  down so every card in the row lines up */}
+              {/* here even when empty, it's what pushes the button down so the
+                  cards in a row line up */}
               <div className="flex w-full flex-1 flex-col items-center gap-1">
                 {user.about && <About text={user.about} />}
               </div>
               <Link to={"/chat/" + user._id} className="mt-2">
-                <button className="btn btn-primary">Start a Chat</button>
+                <button className="btn btn-primary gap-2">
+                  <ChatIcon className="h-5 w-5" />
+                  Start a Chat
+                </button>
               </Link>
             </div>
           </article>

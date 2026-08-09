@@ -8,6 +8,7 @@ import EmptyState from "./EmptyState";
 import Spinner from "./Spinner";
 import { getMembership } from "../utils/premium";
 import { PremiumAvatar, PremiumChip, VerifiedTick } from "./PremiumBadge";
+import { XIcon, CheckIcon } from "./Icons";
 
 const FALLBACK_PHOTO =
   "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
@@ -146,27 +147,32 @@ const Requests = () => {
                   </div>
                 </div>
 
-                <div className="flex w-full gap-2 sm:w-auto">
+                {/* the title and aria-label are the only thing naming these, don't drop them */}
+                <div className="flex shrink-0 justify-center gap-4">
                   <button
-                    className="btn btn-outline btn-error flex-1 sm:flex-none"
+                    className="btn btn-circle btn-swipe btn-swipe-no h-12 w-12"
                     disabled={busy}
                     onClick={() => reviewRequest("rejected", req._id)}
+                    title="Reject"
+                    aria-label={`Reject ${cap(person.firstName)}'s request`}
                   >
                     {busy ? (
                       <span className="loading loading-spinner loading-sm" />
                     ) : (
-                      "Reject"
+                      <XIcon className="h-6 w-6" />
                     )}
                   </button>
                   <button
-                    className="btn btn-primary flex-1 sm:flex-none"
+                    className="btn btn-circle btn-swipe btn-swipe-ok h-12 w-12"
                     disabled={busy}
                     onClick={() => reviewRequest("accepted", req._id)}
+                    title="Accept"
+                    aria-label={`Accept ${cap(person.firstName)}'s request`}
                   >
                     {busy ? (
                       <span className="loading loading-spinner loading-sm" />
                     ) : (
-                      "Accept"
+                      <CheckIcon className="h-6 w-6" />
                     )}
                   </button>
                 </div>

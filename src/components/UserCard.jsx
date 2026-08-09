@@ -5,32 +5,12 @@ import { removeUserFromFeed } from "../utils/feedSlice";
 import { BASE_URL } from "../utils/constants";
 import { getMembership } from "../utils/premium";
 import { VerifiedTick } from "./PremiumBadge";
+import { XIcon, HeartIcon } from "./Icons";
 
 const FALLBACK_PHOTO =
   "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
-
-const XIcon = (props) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <path d="M18 6 6 18M6 6l12 12" />
-  </svg>
-);
-
-const HeartIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-    <path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z" />
-  </svg>
-);
 
 const UserCard = ({ user, preview = false }) => {
   const { firstName, lastName, photoUrl, age, gender, about } = user || {};
@@ -99,34 +79,33 @@ const UserCard = ({ user, preview = false }) => {
           {about || "This developer hasn't written a bio yet."}
         </p>
 
+        {/* the title and aria-label are the only thing naming these, don't drop them */}
         {!preview && (
-          <div className="card-actions grid grid-cols-2 gap-3">
+          <div className="card-actions justify-center gap-6">
             <button
-              className="btn btn-outline gap-2"
+              className="btn btn-circle btn-swipe btn-swipe-no h-14 w-14"
               disabled={pending !== null}
               onClick={() => handleUserChoice("ignored")}
+              title="Ignore"
+              aria-label={`Ignore ${cap(firstName)}`}
             >
               {pending === "ignored" ? (
                 <span className="loading loading-spinner loading-sm" />
               ) : (
-                <>
-                  <XIcon className="h-5 w-5" />
-                  Ignore
-                </>
+                <XIcon className="h-6 w-6" />
               )}
             </button>
             <button
-              className="btn btn-primary gap-2"
+              className="btn btn-circle btn-swipe btn-swipe-yes h-14 w-14"
               disabled={pending !== null}
               onClick={() => handleUserChoice("interested")}
+              title="Interested"
+              aria-label={`Interested in ${cap(firstName)}`}
             >
               {pending === "interested" ? (
                 <span className="loading loading-spinner loading-sm" />
               ) : (
-                <>
-                  <HeartIcon className="h-5 w-5" />
-                  Interested
-                </>
+                <HeartIcon className="h-6 w-6" />
               )}
             </button>
           </div>

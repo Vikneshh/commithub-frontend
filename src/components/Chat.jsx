@@ -6,6 +6,7 @@ import { addConnection } from "../utils/connectionsSlice";
 import { BASE_URL } from "../utils/constants";
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { PremiumAvatar } from "./PremiumBadge";
+import { ArrowDownIcon, SendIcon } from "./Icons";
 import axios from "axios";
 
 const FALLBACK_PHOTO =
@@ -309,15 +310,19 @@ const Chat = () => {
             })}
           </div>
 
-          {/* only pops up when you've scrolled away from the newest message */}
+          {/* only pops up when you've scrolled away from the newest message. the wrapper
+              centers it, a translate on the button would fight the hover animation */}
           {showJumpButton && (
-            <button
-              onClick={jumpToLatest}
-              className="absolute -translate-x-1/2 shadow-lg btn btn-circle btn-sm btn-primary bottom-4 left-1/2"
-              title="Jump to latest"
-            >
-              ↓
-            </button>
+            <div className="absolute inset-x-0 bottom-4 flex justify-center">
+              <button
+                onClick={jumpToLatest}
+                className="shadow-lg animate-scale-in btn btn-circle btn-primary"
+                title="Jump to latest"
+                aria-label="Jump to latest message"
+              >
+                <ArrowDownIcon className="h-5 w-5" />
+              </button>
+            </div>
           )}
         </div>
 
@@ -340,10 +345,12 @@ const Chat = () => {
           />
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-circle btn-primary shrink-0"
             disabled={!newMessage.trim()}
+            title="Send"
+            aria-label="Send message"
           >
-            Send
+            <SendIcon className="h-5 w-5" />
           </button>
         </form>
       </div>

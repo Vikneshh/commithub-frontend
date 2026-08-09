@@ -45,7 +45,7 @@ const Navbar = () => {
             className="btn btn-ghost gap-2 px-2 text-lg font-bold tracking-tight"
           >
             <span className="text-xl">🧑‍💻</span>
-            <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
+            <span className="font-display bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
               CommitHub
             </span>
           </Link>
