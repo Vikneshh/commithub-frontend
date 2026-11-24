@@ -10,9 +10,7 @@ import { Link } from "react-router-dom";
 import { getMembership } from "../utils/premium";
 import { PremiumAvatar, PremiumChip, VerifiedTick } from "./PremiumBadge";
 import { ChatIcon } from "./Icons";
-
-const FALLBACK_PHOTO =
-  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
+import { defaultAvatar } from "../utils/defaultAvatar";
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
@@ -143,7 +141,7 @@ const Connections = () => {
             <div className="card-body flex h-full flex-col items-center gap-2 p-6 text-center">
               <PremiumAvatar user={user} showOnline>
                 <img
-                  src={user.photoUrl || FALLBACK_PHOTO}
+                  src={user.photoUrl || defaultAvatar(user.gender)}
                   alt={`${user.firstName}'s avatar`}
                   loading="lazy"
                   className={`h-24 w-24 rounded-full object-cover ${
@@ -152,7 +150,7 @@ const Connections = () => {
                       : "ring-2 ring-primary/30 ring-offset-2 ring-offset-base-200"
                   }`}
                   onError={(e) => {
-                    e.currentTarget.src = FALLBACK_PHOTO;
+                    e.currentTarget.src = defaultAvatar(user.gender);
                   }}
                 />
               </PremiumAvatar>

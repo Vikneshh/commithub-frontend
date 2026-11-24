@@ -6,9 +6,7 @@ import { BASE_URL } from "../utils/constants";
 import { getMembership } from "../utils/premium";
 import { VerifiedTick } from "./PremiumBadge";
 import { XIcon, HeartIcon } from "./Icons";
-
-const FALLBACK_PHOTO =
-  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
+import { defaultAvatar } from "../utils/defaultAvatar";
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
@@ -50,12 +48,12 @@ const UserCard = ({ user, preview = false }) => {
           </span>
         )}
         <img
-          src={photoUrl || FALLBACK_PHOTO}
+          src={photoUrl || defaultAvatar(gender)}
           alt={`${firstName || "Developer"}'s profile`}
           loading="lazy"
           className="h-full w-full object-cover"
           onError={(e) => {
-            e.currentTarget.src = FALLBACK_PHOTO;
+            e.currentTarget.src = defaultAvatar(gender);
           }}
         />
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-4 pt-10">

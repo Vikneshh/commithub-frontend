@@ -8,9 +8,7 @@ import { getErrorMessage } from "../utils/getErrorMessage";
 import { PremiumAvatar } from "./PremiumBadge";
 import { ArrowDownIcon, SendIcon } from "./Icons";
 import axios from "axios";
-
-const FALLBACK_PHOTO =
-  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
+import { defaultAvatar } from "../utils/defaultAvatar";
 
 // names come out of the db in whatever case they were typed in, tidy them up here
 const capitalize = (name) => {
@@ -227,11 +225,11 @@ const Chat = () => {
             {/* shrink-0 or a long about below squashes the photo out of shape */}
             <PremiumAvatar user={toUser} showOnline className="shrink-0">
               <img
-                src={toUser.photoUrl || FALLBACK_PHOTO}
+                src={toUser.photoUrl || defaultAvatar(toUser.gender)}
                 alt={`${toUser.firstName}'s avatar`}
                 className="object-cover w-10 h-10 rounded-full ring-2 ring-primary/30"
                 onError={(e) => {
-                  e.currentTarget.src = FALLBACK_PHOTO;
+                  e.currentTarget.src = defaultAvatar(toUser.gender);
                 }}
               />
             </PremiumAvatar>
@@ -281,10 +279,10 @@ const Chat = () => {
                     <div className="avatar chat-image">
                       <div className="w-8 rounded-full">
                         <img
-                          src={author?.photoUrl || FALLBACK_PHOTO}
+                          src={author?.photoUrl || defaultAvatar(author?.gender)}
                           alt={msg.firstName}
                           onError={(e) => {
-                            e.currentTarget.src = FALLBACK_PHOTO;
+                            e.currentTarget.src = defaultAvatar(author?.gender);
                           }}
                         />
                       </div>

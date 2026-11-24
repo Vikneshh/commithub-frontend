@@ -9,9 +9,7 @@ import Spinner from "./Spinner";
 import { getMembership } from "../utils/premium";
 import { PremiumAvatar, PremiumChip, VerifiedTick } from "./PremiumBadge";
 import { XIcon, CheckIcon } from "./Icons";
-
-const FALLBACK_PHOTO =
-  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
+import { defaultAvatar } from "../utils/defaultAvatar";
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
@@ -113,7 +111,7 @@ const Requests = () => {
                 <div className="flex items-center gap-4">
                   <PremiumAvatar user={person} className="shrink-0">
                     <img
-                      src={person.photoUrl || FALLBACK_PHOTO}
+                      src={person.photoUrl || defaultAvatar(person.gender)}
                       alt={`${person.firstName || "Developer"}'s avatar`}
                       loading="lazy"
                       className={`h-16 w-16 rounded-full object-cover ${
@@ -122,7 +120,7 @@ const Requests = () => {
                           : "ring-2 ring-primary/30 ring-offset-2 ring-offset-base-200"
                       }`}
                       onError={(e) => {
-                        e.currentTarget.src = FALLBACK_PHOTO;
+                        e.currentTarget.src = defaultAvatar(person.gender);
                       }}
                     />
                   </PremiumAvatar>
