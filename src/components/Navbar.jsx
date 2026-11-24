@@ -1,14 +1,12 @@
 import { useSelector, useDispatch } from "react-redux";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { removeUser } from "../utils/userSlice";
 import { useTheme } from "../utils/useTheme";
 import { getMembership } from "../utils/premium";
 import { VerifiedTick } from "./PremiumBadge";
-
-const FALLBACK_AVATAR =
-  "https://api.dicebear.com/9.x/initials/svg?seed=Dev&backgroundType=gradientLinear";
+import { defaultAvatar } from "../utils/defaultAvatar";
 
 const navLinks = [
   { to: "/", label: "Feed", end: true },
@@ -21,6 +19,7 @@ const Navbar = () => {
   const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { isDark, toggleTheme } = useTheme();
   const { isPremium, tier } = getMembership(user);
 
@@ -28,7 +27,7 @@ const Navbar = () => {
     try {
       await axios.post(`${BASE_URL}/logout`, {}, { withCredentials: true });
       dispatch(removeUser());
-      navigate("/login");
+      navigate("/");
     } catch (err) {
       console.error("Error while logging out:", err);
     }
@@ -61,6 +60,22 @@ const Navbar = () => {
           >
             {isDark ? "🌙" : "☀️"}
           </button>
+
+          {/* no point offering the page you're already on */}
+          {!user && (
+            <div className="ml-1 flex items-center gap-1">
+              {pathname !== "/login" && (
+                <Link to="/login" className="btn btn-ghost btn-sm font-medium">
+                  Log in
+                </Link>
+              )}
+              {pathname !== "/signup" && (
+                <Link to="/signup" className="btn btn-primary btn-sm">
+                  Get started
+                </Link>
+              )}
+            </div>
+          )}
 
           {user && (
             <>
@@ -96,10 +111,10 @@ const Navbar = () => {
                     }`}
                   >
                     <img
-                      src={user.photoUrl || FALLBACK_AVATAR}
+                      src={user.photoUrl || defaultAvatar(user.gender)}
                       alt={`${user.firstName}'s avatar`}
                       onError={(e) => {
-                        e.currentTarget.src = FALLBACK_AVATAR;
+                        e.currentTarget.src = defaultAvatar(user.gender);
                       }}
                     />
                   </div>

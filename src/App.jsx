@@ -7,7 +7,7 @@ import Body from "./components/Body";
 import Spinner from "./components/Spinner";
 import Chat from "./components/Chat";
 
-const Feed = lazy(() => import("./components/Feed"));
+const Home = lazy(() => import("./components/Home"));
 const Login = lazy(() => import("./components/Login"));
 const Profile = lazy(() => import("./components/Profile"));
 const Connections = lazy(() => import("./components/Connections"));
@@ -26,8 +26,9 @@ function App() {
           <Suspense fallback={<Spinner />}>
             <Routes>
               <Route path="/" element={<Body />}>
-                <Route index element={<Feed />} />
+                <Route index element={<Home />} />
                 <Route path="login" element={<Login />} />
+                <Route path="signup" element={<Login />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="connections" element={<Connections />} />
                 <Route path="requests" element={<Requests />} />

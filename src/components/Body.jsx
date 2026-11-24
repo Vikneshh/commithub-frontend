@@ -6,9 +6,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import Spinner from "./Spinner";
 import { addUser } from "../utils/userSlice";
-import { BASE_URL } from "../utils/constants";
-
-const PUBLIC_PATHS = ["/login"];
+import { BASE_URL, PUBLIC_PATHS } from "../utils/constants";
 
 const Body = () => {
   const dispatch = useDispatch();
@@ -49,7 +47,8 @@ const Body = () => {
         {checkingAuth ? (
           <Spinner label="Getting things ready…" />
         ) : !userData && !isPublic ? (
-          <Navigate to="/login" replace />
+          // homepage and not /login, let them see what this is and click through themselves
+          <Navigate to="/" replace />
         ) : (
           <Outlet />
         )}

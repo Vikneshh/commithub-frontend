@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { addUser } from "../utils/userSlice";
 import { BASE_URL } from "../utils/constants";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
 const Login = () => {
-  const [isLoginForm, setIsLoginForm] = useState(true);
+  const { pathname } = useLocation();
+  // the url decides which form, so "Get started" can link straight to /signup and
+  // the back button flips between the two
+  const isLoginForm = pathname !== "/signup";
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [gender, setGender] = useState("");
@@ -56,7 +59,7 @@ const Login = () => {
 
   const toggleForm = () => {
     setError("");
-    setIsLoginForm((prev) => !prev);
+    navigate(isLoginForm ? "/signup" : "/login");
   };
 
   return (
@@ -86,6 +89,8 @@ const Login = () => {
                       id="firstName"
                       type="text"
                       autoComplete="given-name"
+                      required
+                      minLength={3}
                       placeholder="Ada"
                       className="input input-bordered w-full"
                       value={firstName}
@@ -113,6 +118,7 @@ const Login = () => {
                   </label>
                   <select
                     id="gender"
+                    required
                     className="select select-bordered w-full"
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
@@ -136,6 +142,7 @@ const Login = () => {
                 id="email"
                 type="email"
                 autoComplete="email"
+                required
                 placeholder="you@example.com"
                 className="input input-bordered w-full"
                 value={email}
@@ -152,6 +159,7 @@ const Login = () => {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete={isLoginForm ? "current-password" : "new-password"}
+                  required
                   placeholder="••••••••"
                   className="input input-bordered w-full pr-12"
                   value={password}

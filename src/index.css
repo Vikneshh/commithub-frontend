@@ -146,6 +146,16 @@
   transform: translateY(-4px);
 }
 
+/* faint graph paper behind the landing hero. built off base-content so it works in
+   both themes, and masked so it fades out instead of ending in a hard line */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-base-content) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-base-content) 7%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 40%, transparent 100%);
+}
+
 /* slow glow on premium avatars so the ring looks like a status and not a border */
 @keyframes dt-premium-pulse {
   0%,
